@@ -259,7 +259,8 @@
 
   // ---- TOC Active Link Highlight ----
   function setupTOCHighlight() {
-    const tocLinks = document.querySelectorAll('.toc-link');
+    // Only target desktop TOC sidebar links, not mobile
+    const tocLinks = document.querySelectorAll('.toc-sidebar-nav .toc-link');
     if (tocLinks.length === 0) return;
 
     const headings = Array.from(document.querySelectorAll('.prose h2, .prose h3')).map(h => ({

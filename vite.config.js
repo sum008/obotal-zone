@@ -6,7 +6,9 @@ const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const isProduction = mode === 'production';
-  const base = isProduction ? "/assets/" : "/";
+  // Use ELEVENTY_PATH_PREFIX env var for GitHub Pages deployment (e.g., "/obotal-zone/")
+  const pathPrefix = process.env.ELEVENTY_PATH_PREFIX || "";
+  const base = isProduction ? `${pathPrefix}assets/` : "/";
   
   return {
     root: "src",

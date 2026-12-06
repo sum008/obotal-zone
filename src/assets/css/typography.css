@@ -34,6 +34,13 @@
   line-height: var(--leading-relaxed);
 }
 
+/* Wider prose on large desktop screens to reduce empty space in the middle column */
+@media (min-width: 1200px) {
+  .prose {
+    max-width: var(--max-width-wide);
+  }
+}
+
 .prose h1,
 .prose h2,
 .prose h3,

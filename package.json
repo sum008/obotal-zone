@@ -36,7 +36,7 @@
     "markdown-it-anchor": "^9.0.1",
     "markdown-it-container": "^4.0.0",
     "markdown-it-footnote": "^4.0.0",
-    "markdown-it-mermaid": "^2.0.0",
+    "markdown-it-mermaid-plugin": "^0.1.0",
     "markdown-it-toc-done-right": "^4.2.0",
     "mermaid": "^10.9.0",
     "pagefind": "^1.1.0",

@@ -1,4 +1,8 @@
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+
+const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   root: "src",
@@ -9,12 +13,12 @@ export default defineConfig({
     manifest: true,
     rollupOptions: {
       input: {
-        main: "assets/js/main.js",
-        search: "assets/js/search.js",
-        navigation: "assets/js/navigation.js",
-        theme: "assets/js/theme.js",
-        mermaid: "assets/js/mermaid-init.js",
-        codeBlocks: "assets/js/code-blocks.js"
+        main: resolve(projectRoot, "src/assets/js/main.js"),
+        search: resolve(projectRoot, "src/assets/js/search.js"),
+        navigation: resolve(projectRoot, "src/assets/js/navigation.js"),
+        theme: resolve(projectRoot, "src/assets/js/theme.js"),
+        mermaid: resolve(projectRoot, "src/assets/js/mermaid-init.js"),
+        codeBlocks: resolve(projectRoot, "src/assets/js/code-blocks.js")
       },
       output: {
         entryFileNames: "js/[name].[hash].js",

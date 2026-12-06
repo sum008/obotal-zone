@@ -1,4 +1,4 @@
-{% extends "base.njk" %}
+{% extends "src/_layouts/base.njk" %}
 
 {% set title = "Home" %}
 {% set description = "Data Engineering study notes - Apache Spark, Data Modeling, Generative AI, SQL, and more" %}
@@ -21,7 +21,7 @@
       {% for subject in collections.subjects %}
         <a href="/subjects/{{ subject.slug }}/" class="subject-card" role="listitem" style="--subject-color: {{ subject.color }}">
           <span class="subject-card-subject">{{ subject.label }}</span>
-          <span class="subject-card-icon" aria-hidden="true">{% include "subject-icons.njk" %}</span>
+          <span class="subject-card-icon" aria-hidden="true">{% include "src/_includes/subject-icons.njk" %}</span>
           <h3 class="subject-card-title">{{ subject.label }}</h3>
           <p class="subject-card-count">{{ subject.count }} notes</p>
         </a>
@@ -59,7 +59,7 @@
         <article class="recent-note">
           <a href="{{ note.data.url }}" class="recent-note-link">
             <span class="recent-note-subject" style="color: {{ note.data.subjectColor }}">{{ note.data.subjectLabel }}</span>
-            <h3 class="recent-note-title">{{ note.data.topic || note.data.title }}</h3>
+            <h3 class="recent-note-title">{{ note.data.topic or note.data.title }}</h3>
           </a>
         </article>
       {% endfor %}

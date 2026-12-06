@@ -1,4 +1,4 @@
-{% extends "base.njk" %}
+{% extends "src/_layouts/base.njk" %}
 
 {% set title = "Tag: " + tag.label %}
 {% set description = "Notes tagged with " + tag.label + " (" + tag.count + " notes)" %}
@@ -22,12 +22,12 @@
         <a href="{{ note.data.url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ note.data.subjectColor }}">
           <span class="subject-note-number">{{ loop.index }}</span>
           <div class="subject-note-content">
-            <h3 class="subject-note-title">{{ note.data.topic || note.data.title }}</h3>
+            <h3 class="subject-note-title">{{ note.data.topic or note.data.title }}</h3>
             <div class="subject-note-tags">
               <span class="subject-note-tag tag-chip" style="background: var(--color-accent-dim); color: var(--color-accent); border-color: var(--color-accent);">
                 {{ tag.label }}
               </span>
-              {% for t in (note.data.tags || []) | limit(3) %}
+              {% for t in (note.data.tags or []) | limit(3) %}
                 {% if t !== tag.slug %}
                   <span class="subject-note-tag tag-chip">{{ t | tagLabel }}</span>
                 {% endif %}

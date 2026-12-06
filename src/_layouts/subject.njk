@@ -1,4 +1,4 @@
-{% extends "base.njk" %}
+{% extends "src/_layouts/base.njk" %}
 
 {% set title = subject.label %}
 {% set description = subject.label + " - " + subject.count + " notes on " + subject.label.toLowerCase() %}
@@ -8,7 +8,7 @@
   <!-- Subject Header -->
   <header class="subject-header" style="--subject-color: {{ subject.color }}">
     <div class="subject-title">
-      <span class="subject-icon" aria-hidden="true">{% include "subject-icons.njk" %}</span>
+      <span class="subject-icon" aria-hidden="true">{% include "src/_includes/subject-icons.njk" %}</span>
       <div>
         <h1>{{ subject.label }}</h1>
         <p class="subject-count">{{ subject.count }} notes</p>
@@ -24,13 +24,13 @@
         <a href="{{ note.data.url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ subject.color }}">
           <span class="subject-note-number">{{ loop.index }}</span>
           <div class="subject-note-content">
-            <h3 class="subject-note-title">{{ note.data.topic || note.data.title }}</h3>
+            <h3 class="subject-note-title">{{ note.data.topic or note.data.title }}</h3>
             <div class="subject-note-tags">
-              {% for tag in (note.data.tags || []) | limit(4) %}
+              {% for tag in (note.data.tags or []) | limit(4) %}
                 <span class="subject-note-tag tag-chip">{{ tag | tagLabel }}</span>
               {% endfor %}
-              {% if (note.data.tags || []).length > 4 %}
-                <span class="subject-note-tag">+{{ (note.data.tags || []).length - 4 }} more</span>
+              {% if (note.data.tags or []).length > 4 %}
+                <span class="subject-note-tag">+{{ (note.data.tags or []).length - 4 }} more</span>
               {% endif %}
             </div>
           </div>

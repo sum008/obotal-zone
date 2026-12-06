@@ -9,6 +9,10 @@ const matter = require('gray-matter');
 
 const NOTES_DIR = path.join(__dirname, '..', 'src', 'notes');
 const OUTPUT_FILE = path.join(__dirname, '..', '_site', 'notes.json');
+const configuredPathPrefix = process.env.ELEVENTY_PATH_PREFIX || '/';
+const pathPrefix = configuredPathPrefix === '/'
+  ? ''
+  : `/${configuredPathPrefix.replace(/^\/+|\/+$/g, '')}`;
 
 function slugify(str) {
   return str
@@ -90,7 +94,7 @@ function processNotes() {
           const subject = getSubjectFromPath(fullPath);
           const filename = path.basename(fullPath, '.md');
           const slug = filename.replace(/^\d+-/, '');
-          const url = `/notes/${slug}/`;
+          const url = `${pathPrefix}/notes/${slug}/`;
 
           // Get title from frontmatter or filename
           const title = data.topic || data.title || filename.replace(/^\d+-/, '').replace(/-/g, ' ');

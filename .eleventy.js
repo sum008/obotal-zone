@@ -256,7 +256,7 @@ module.exports = function(eleventyConfig) {
     if (href && href.startsWith("[[")) {
       const wikilinkText = href.slice(2, -2);
       const slug = slugify(wikilinkText, { lower: true, strict: true, remove: /[*+~.()'"!:@]/g });
-      token.attrSet("href", `/notes/${slug}/`);
+      token.attrSet("href", eleventyConfig.getFilter("url")(`/notes/${slug}/`));
       token.attrSet("class", "wikilink");
       token.attrSet("data-wikilink", "true");
       token.attrSet("data-wikilink-text", wikilinkText);
@@ -372,6 +372,7 @@ module.exports = function(eleventyConfig) {
       layouts: "_layouts",
       data: "_data"
     },
+    pathPrefix: process.env.ELEVENTY_PATH_PREFIX || "/",
     templateFormats: ["njk", "md", "html"],
     htmlTemplateEngine: "njk",
     markdownTemplateEngine: false

@@ -19,7 +19,7 @@
     <h2 id="subjects-heading" class="sr-only">Subject Areas</h2>
     <div class="subjects-grid" role="list">
       {% for subject in collections.subjects %}
-        <a href="/subjects/{{ subject.slug }}/" class="subject-card" role="listitem" style="--subject-color: {{ subject.color }}">
+        <a href="{{ ('/subjects/' + subject.slug + '/') | url }}" class="subject-card" role="listitem" style="--subject-color: {{ subject.color }}">
           <span class="subject-card-subject">{{ subject.label }}</span>
           <span class="subject-card-icon" aria-hidden="true">{% include "src/_includes/subject-icons.njk" %}</span>
           <h3 class="subject-card-title">{{ subject.label }}</h3>
@@ -52,12 +52,12 @@
   <section aria-labelledby="recent-heading">
     <div class="section-header">
       <h2 id="recent-heading">Recently Added</h2>
-      <a href="/subjects/" class="btn btn-secondary btn-sm">View All</a>
+      <a href="{{ '/subjects/' | url }}" class="btn btn-secondary btn-sm">View All</a>
     </div>
     <div class="recent-notes">
       {% for note in collections.notes | reverse | limit(5) %}
         <article class="recent-note">
-          <a href="{{ note.data.url }}" class="recent-note-link">
+          <a href="{{ note.data.url | url }}" class="recent-note-link">
             <span class="recent-note-subject" style="color: {{ note.data.subjectColor }}">{{ note.data.subjectLabel }}</span>
             <h3 class="recent-note-title">{{ note.data.topic or note.data.title }}</h3>
           </a>

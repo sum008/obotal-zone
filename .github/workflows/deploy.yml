@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ELEVENTY_PATH_PREFIX: /obotal-zone/
     steps:
       - name: Checkout
         uses: actions/checkout@v4

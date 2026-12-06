@@ -1,0 +1,9 @@
+---
+pagination:
+  data: collections.tags
+  size: 1
+  alias: tag
+permalink: "tags/{{ tag.slug | slugify }}/index.html"
+layout: tag.njk
+eleventyExcludeFromCollections: true
+---

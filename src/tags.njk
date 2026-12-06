@@ -1,0 +1,24 @@
+---
+permalink: tags/index.html
+---
+{% extends "src/_layouts/base.njk" %}
+
+{% set title = "Tags" %}
+{% set description = "Browse all Data Engineering note tags" %}
+
+{% block content %}
+<div class="tags-page">
+  <header class="section-header">
+    <h1>Tags</h1>
+    <p>Browse {{ collections.tags | length }} tags</p>
+  </header>
+
+  <div class="tag-cloud">
+    {% for tag in collections.tags %}
+      <a href="{{ ('/tags/' + (tag.slug | slugify) + '/') | url }}" class="tag-chip">
+        {{ tag.label }} <span>{{ tag.count }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

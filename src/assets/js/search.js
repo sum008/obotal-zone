@@ -76,7 +76,8 @@
     // Pagefind will be loaded automatically if available
     // We also create a simple JSON index for the random note feature
     try {
-      const response = await fetch('/notes.json');
+      const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
+      const response = await fetch(`${pathPrefix}notes.json`);
       if (response.ok) {
         searchIndex = await response.json();
       }

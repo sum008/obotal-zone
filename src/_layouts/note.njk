@@ -5,8 +5,8 @@
 
 {% block head %}
 <meta name="robots" content="index, follow">
-<link rel="prev" href="{{ prevNote.data.url if prevNote else '/' }}">
-<link rel="next" href="{{ nextNote.data.url if nextNote else '/' }}">
+<link rel="prev" href="{{ (prevNote.data.url if prevNote else '/') | url }}">
+<link rel="next" href="{{ (nextNote.data.url if nextNote else '/') | url }}">
 {% endblock %}
 
 {% block content %}
@@ -15,9 +15,9 @@
     <!-- Note Header -->
     <header class="note-header" style="--subject-color: {{ subjectColor }}">
       <nav class="note-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
+        <a href="{{ '/' | url }}">Home</a>
         <span class="separator" aria-hidden="true">/</span>
-        <a href="/subjects/{{ subject }}/">{{ subjectLabel }}</a>
+        <a href="{{ ('/subjects/' + subject + '/') | url }}">{{ subjectLabel }}</a>
         <span class="separator" aria-hidden="true">/</span>
         <span aria-current="page">{{ topic }}</span>
       </nav>
@@ -46,7 +46,7 @@
         {% if tags %}
         <div class="note-meta-item" style="flex-wrap: wrap; gap: 4px;">
           {% for tag in tags %}
-            <a href="/tags/{{ tag | slugify }}/" class="tag-chip">{{ tag | tagLabel }}</a>
+            <a href="{{ ('/tags/' + (tag | slugify) + '/') | url }}" class="tag-chip">{{ tag | tagLabel }}</a>
           {% endfor %}
         </div>
         {% endif %}
@@ -83,7 +83,7 @@
         <h4 class="meta-title">Tags</h4>
         <div class="meta-tags">
           {% for tag in tags %}
-            <a href="/tags/{{ tag | slugify }}/" class="tag-chip">{{ tag | tagLabel }}</a>
+            <a href="{{ ('/tags/' + (tag | slugify) + '/') | url }}" class="tag-chip">{{ tag | tagLabel }}</a>
           {% endfor %}
         </div>
       </div>
@@ -101,7 +101,7 @@
     {% if prevNote or nextNote %}
     <nav class="nav-links" aria-label="Note navigation">
       {% if prevNote %}
-      <a href="{{ prevNote.data.url }}" class="nav-link prev">
+      <a href="{{ prevNote.data.url | url }}" class="nav-link prev">
         <div>
           <span class="nav-label">Previous</span>
           <span class="nav-title">{{ prevNote.data.topic }}</span>
@@ -113,7 +113,7 @@
       {% endif %}
 
       {% if nextNote %}
-      <a href="{{ nextNote.data.url }}" class="nav-link next">
+      <a href="{{ nextNote.data.url | url }}" class="nav-link next">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M9 18l6-6-6-6"></path>
         </svg>

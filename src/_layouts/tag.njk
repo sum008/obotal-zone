@@ -19,7 +19,7 @@
     <h2 id="tag-notes-heading" class="sr-only">Notes with tag {{ tag.label }}</h2>
     <div class="tag-notes" role="list">
       {% for note in tag.notes %}
-        <a href="{{ note.data.url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ note.data.subjectColor }}">
+        <a href="{{ note.data.url | url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ note.data.subjectColor }}">
           <span class="subject-note-number">{{ loop.index }}</span>
           <div class="subject-note-content">
             <h3 class="subject-note-title">{{ note.data.topic or note.data.title }}</h3>

@@ -21,7 +21,7 @@
     <h2 id="notes-heading" class="sr-only">Notes in {{ subject.label }}</h2>
     <div class="subject-notes" role="list">
       {% for note in subject.notes %}
-        <a href="{{ note.data.url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ subject.color }}">
+        <a href="{{ note.data.url | url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ subject.color }}">
           <span class="subject-note-number">{{ loop.index }}</span>
           <div class="subject-note-content">
             <h3 class="subject-note-title">{{ note.data.topic or note.data.title }}</h3>

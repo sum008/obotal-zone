@@ -55,7 +55,7 @@
     let notesIndex = null;
 
     // Load notes index
-    fetch('/notes.json')
+    fetch('{{ "/notes.json" | url }}')
       .then(r => r.json())
       .then(data => { notesIndex = data; })
       .catch(() => {});

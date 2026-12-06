@@ -1,0 +1,27 @@
+---
+permalink: subjects/index.html
+---
+{% extends "src/_layouts/base.njk" %}
+
+{% set title = "Subjects" %}
+{% set description = "Browse all Data Engineering study subjects" %}
+
+{% block content %}
+<div class="subjects-page">
+  <header class="section-header">
+    <h1>Subjects</h1>
+    <p>Browse {{ collections.subjects | length }} subject areas</p>
+  </header>
+
+  <div class="subjects-grid" role="list">
+    {% for subject in collections.subjects %}
+      <a href="{{ ('/subjects/' + subject.slug + '/') | url }}" class="subject-card" role="listitem" style="--subject-color: {{ subject.color }}">
+        <span class="subject-card-subject">{{ subject.label }}</span>
+        <span class="subject-card-icon" aria-hidden="true">{% include "src/_includes/subject-icons.njk" %}</span>
+        <h2 class="subject-card-title">{{ subject.label }}</h2>
+        <p class="subject-card-count">{{ subject.count }} notes</p>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

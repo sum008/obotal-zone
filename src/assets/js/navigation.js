@@ -126,7 +126,8 @@
 
     randomNoteBtn.addEventListener('click', async () => {
       try {
-        const response = await fetch('/notes.json');
+        const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
+        const response = await fetch(`${pathPrefix}notes.json`);
         if (!response.ok) throw new Error('Notes not found');
         const notes = await response.json();
         if (notes.length > 0) {
@@ -208,7 +209,7 @@
   }
 
   function goHome() {
-    window.location.href = '/';
+    window.location.href = document.documentElement.dataset.pathPrefix || '/';
   }
 
   function toggleShortcutsHelp() {

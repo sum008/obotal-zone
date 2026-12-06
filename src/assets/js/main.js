@@ -127,7 +127,8 @@ import './code-blocks.js';
 
   async function preloadNotesIndex() {
     try {
-      const response = await fetch('/notes.json');
+      const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
+      const response = await fetch(`${pathPrefix}notes.json`);
       if (response.ok) {
         // Cache for random note feature
         window.__notesIndex = await response.json();

@@ -154,7 +154,7 @@
         return;
       }
 
-      results.innerHTML = scored.map(renderResult).join('');
+      results.innerHTML = scored.map(note => renderResult(note, query)).join('');
 
       // Add click handlers
       results.querySelectorAll('.search-result').forEach(el => {
@@ -162,10 +162,10 @@
       });
     }
 
-    function renderResult(note) {
+    function renderResult(note, query) {
       const subjectColor = getSubjectColor(note.subject);
       const tags = (note.tags || []).slice(0, 3).map(tag =>
-        `<span class="tag-chip">${escapeHtml(tag)}</span>`
+        `<span class="tag-chip">${escapeHtml(formatTag(tag))}</span>`
       ).join('');
 
       const excerpt = note.excerpt ? highlightTerms(note.excerpt, query) : '';
@@ -196,6 +196,7 @@
     }
 
     function getSubjectColor(subject) {
+      const key = subject.replace(/^\d+-/, '').replace(/-and-/g, '-');
       const colors = {
         'apache-spark-pyspark': '#FF6B35',
         'data-modeling-warehousing': '#4ECDC4',
@@ -210,7 +211,11 @@
         'other-topics': '#B2BEC3',
         'study-plan': '#D63031'
       };
-      return colors[subject] || '#00D4AA';
+      return colors[key] || '#00D4AA';
+    }
+
+    function formatTag(tag) {
+      return tag.split('/').pop().replace(/^\d+-/, '').replace(/[-_]+/g, ' ');
     }
 
     function focusResult(items, index) {

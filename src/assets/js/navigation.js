@@ -7,15 +7,12 @@
   'use strict';
 
   // State
-  let mobileMenuOpen = false;
   let tocSheetOpen = false;
   let shortcutsHelpOpen = false;
   let touchStartX = 0;
   let touchEndX = 0;
 
   // Elements
-  let mobileMenuBtn = null;
-  let mobileMenu = null;
   let tocTrigger = null;
   let tocSheet = null;
   let tocCloseBtn = null;
@@ -25,7 +22,6 @@
 
   function init() {
     cacheElements();
-    setupMobileMenu();
     setupTOCSheet();
     setupBackToTop();
     setupRandomNote();
@@ -36,7 +32,6 @@
   }
 
   function cacheElements() {
-    mobileMenuBtn = document.querySelector('.mobile-menu-btn');
     tocTrigger = document.querySelector('[data-toc-trigger]');
     tocSheet = document.querySelector('.mobile-toc-sheet');
     tocCloseBtn = document.querySelector('.mobile-toc-close');
@@ -45,38 +40,37 @@
     readingProgress = document.querySelector('.reading-progress');
   }
 
-  // ---- Mobile Menu ----
-  function setupMobileMenu() {
-    if (!mobileMenuBtn) return;
-
-    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
-    document.addEventListener('click', (e) => {
-      if (mobileMenuOpen && !mobileMenuBtn.contains(e.target)) {
-        closeMobileMenu();
-      }
-    });
-  }
-
-  function toggleMobileMenu() {
-    mobileMenuOpen = !mobileMenuOpen;
-    mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen);
-    mobileMenuBtn.setAttribute('aria-label', mobileMenuOpen ? 'Close menu' : 'Open menu');
-  }
-
-  function closeMobileMenu() {
-    mobileMenuOpen = false;
-    if (mobileMenuBtn) {
-      mobileMenuBtn.setAttribute('aria-expanded', 'false');
-      mobileMenuBtn.setAttribute('aria-label', 'Open menu');
-    }
-  }
-
   // ---- TOC Bottom Sheet ----
   function setupTOCSheet() {
     if (!tocTrigger || !tocSheet) return;
 
+    const headings = Array.from(document.querySelectorAll('.prose h2, .prose h3'));
+    const tocContainers = document.querySelectorAll('.toc-sidebar-nav, .mobile-toc-nav');
+    tocContainers.forEach(container => {
+      const list = document.createElement('ul');
+      list.className = 'toc-list';
+
+      headings.forEach(heading => {
+        const item = document.createElement('li');
+        item.className = `toc-item toc-level-${heading.tagName.toLowerCase()}`;
+        const link = document.createElement('a');
+        const title = heading.cloneNode(true);
+        title.querySelector('.heading-anchor')?.remove();
+        link.className = 'toc-link';
+        link.href = `#${heading.id}`;
+        link.textContent = title.textContent.trim();
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+
+      container.replaceChildren(list);
+    });
+
     tocTrigger.addEventListener('click', openTOCSheet);
     tocCloseBtn?.addEventListener('click', closeTOCSheet);
+    tocSheet.querySelectorAll('.mobile-toc-nav a').forEach(link => {
+      link.addEventListener('click', closeTOCSheet);
+    });
 
     // Close on overlay click
     tocSheet.addEventListener('click', (e) => {
@@ -225,9 +219,13 @@
     document.querySelectorAll('.search-modal, .shortcuts-help, .mobile-toc-sheet').forEach(el => {
       el.classList.remove('open');
     });
+    document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
+      trigger.setAttribute('aria-expanded', 'false');
+    });
     document.body.style.overflow = '';
     shortcutsHelpOpen = false;
     tocSheetOpen = false;
+    tocTrigger?.setAttribute('aria-expanded', 'false');
   }
 
   // ---- Swipe Navigation (Mobile) ----

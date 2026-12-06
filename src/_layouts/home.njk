@@ -12,11 +12,18 @@
       A curated collection of Data Engineering study notes — from Apache Spark internals to Generative AI embeddings.
       Built from an Obsidian vault, published for learning on any device.
     </p>
+    <div class="home-hero-actions">
+      <a href="{{ '/subjects/' | url }}" class="btn btn-primary btn-lg">Browse subjects</a>
+      <button type="button" class="btn btn-secondary btn-lg" data-search-trigger>Search topics</button>
+    </div>
   </section>
 
   <!-- Subjects Grid -->
   <section aria-labelledby="subjects-heading">
-    <h2 id="subjects-heading" class="sr-only">Subject Areas</h2>
+    <div class="section-header">
+      <h2 id="subjects-heading">Browse by subject</h2>
+      <a href="{{ '/subjects/' | url }}" class="btn btn-secondary btn-sm">All subjects</a>
+    </div>
     <div class="subjects-grid" role="list">
       {% for subject in collections.subjects %}
         <a href="{{ ('/subjects/' + subject.slug + '/') | url }}" class="subject-card" role="listitem" style="--subject-color: {{ subject.color }}">
@@ -48,18 +55,22 @@
     </div>
   </section>
 
-  <!-- Recent Notes -->
+  <!-- Latest Topics -->
   <section aria-labelledby="recent-heading">
     <div class="section-header">
-      <h2 id="recent-heading">Recently Added</h2>
-      <a href="{{ '/subjects/' | url }}" class="btn btn-secondary btn-sm">View All</a>
+      <div>
+        <h2 id="recent-heading">Latest topics</h2>
+        <p class="section-description">Topics are ordered by their sequence number, newest first.</p>
+      </div>
+      <a href="{{ '/subjects/' | url }}" class="btn btn-secondary btn-sm">Browse all</a>
     </div>
     <div class="recent-notes">
-      {% for note in collections.notes | reverse | limit(5) %}
+      {% for note in collections.latestNotes %}
         <article class="recent-note">
           <a href="{{ note.data.url | url }}" class="recent-note-link">
             <span class="recent-note-subject" style="color: {{ note.data.subjectColor }}">{{ note.data.subjectLabel }}</span>
             <h3 class="recent-note-title">{{ note.data.topic or note.data.title }}</h3>
+            <span class="recent-note-sequence">Topic {{ note.data.sequence }}</span>
           </a>
         </article>
       {% endfor %}

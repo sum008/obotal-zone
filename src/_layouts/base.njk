@@ -37,9 +37,6 @@
   <!-- Main CSS -->
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | url }}">
 
-  <!-- Pagefind Search CSS (loaded async) -->
-  <link rel="preload" as="style" href="{{ '/_pagefind/pagefind-ui.css' | url }}" onload="this.rel='stylesheet'">
-
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -80,9 +77,10 @@
           </svg>
         </button>
 
-        <button class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <button class="mobile-search-btn" type="button" aria-label="Search notes" aria-controls="search-modal" data-search-trigger>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M3 12h18M3 6h18M3 18h18"></path>
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
           </svg>
         </button>
       </div>
@@ -125,12 +123,22 @@
         </svg>
         <span>Subjects</span>
       </a>
-      <button class="mobile-nav-btn" data-toc-trigger aria-label="Table of contents">
+      {% if hasToc %}
+      <button class="mobile-nav-btn" type="button" data-toc-trigger aria-label="Table of contents" aria-expanded="false">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M3 5h18M3 12h18M3 19h18"></path>
         </svg>
         <span>Contents</span>
       </button>
+      {% else %}
+      <a href="{{ '/tags/' | url }}" class="mobile-nav-btn" aria-label="Tags">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20.59 13.41 11 3.83V3H4v7h.83l9.58 9.59a2 2 0 0 0 2.83 0l3.35-3.35a2 2 0 0 0 0-2.83Z"></path>
+          <circle cx="7.5" cy="6.5" r=".5" fill="currentColor"></circle>
+        </svg>
+        <span>Tags</span>
+      </a>
+      {% endif %}
       <a href="{{ '/search/' | url }}" class="mobile-nav-btn" aria-label="Search">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
@@ -158,7 +166,7 @@
   </div>
 
   <!-- Search Modal -->
-  <div class="search-modal" role="dialog" aria-label="Search" aria-modal="true">
+  <div class="search-modal" id="search-modal" role="dialog" aria-label="Search" aria-modal="true">
     <div class="search-modal-overlay"></div>
     <div class="search-modal-content">
       <div class="search-modal-header">
@@ -195,31 +203,6 @@
 
   <!-- Vite/JS Modules -->
   <script type="module" src="{{ '/assets/js/main.js' | url }}"></script>
-
-  <!-- Pagefind Search (loaded async) -->
-  <script>
-    (function() {
-      var script = document.createElement('script');
-      script.src = '{{ "/_pagefind/pagefind-ui.js" | url }}';
-      script.defer = true;
-      script.onload = function() {
-        if (window.PagefindUI) {
-          new PagefindUI({
-            element: '#search',
-            showSubResults: true,
-            showImages: false,
-            translations: {
-              placeholder: 'Search notes...',
-              zeroResults: 'No results found',
-              manyResults: 'Many results found',
-              searchLabel: 'Search'
-            }
-          });
-        }
-      };
-      document.head.appendChild(script);
-    })();
-  </script>
 
   {% block scripts %}{% endblock %}
 </body>

@@ -9,12 +9,17 @@ const slugify = require("slugify");
 const fs = require("fs");
 const path = require("path");
 
+function getTopicSequence(inputPath) {
+  const match = path.basename(inputPath).match(/^(\d+)/);
+  return match ? Number(match[1]) : null;
+}
+
 module.exports = function(eleventyConfig) {
   // ============================================
   // PASSTHROUGH COPY
   // ============================================
   eleventyConfig.addPassthroughCopy("src/assets/fonts");
-  eleventyConfig.addPassthroughCopy("src/assets/css/main.css");
+  eleventyConfig.addPassthroughCopy("src/assets/css");
   eleventyConfig.addPassthroughCopy("src/assets/js");
   eleventyConfig.addPassthroughCopy("CNAME");
 
@@ -62,7 +67,8 @@ module.exports = function(eleventyConfig) {
       "other-topics": "#B2BEC3",
       "study-plan": "#D63031"
     };
-    return colors[subject] || "#00D4AA";
+    const key = subject.replace(/^\d+-/, "").replace(/-and-/g, "-");
+    return colors[key] || "#00D4AA";
   });
 
   eleventyConfig.addFilter("subjectLabel", (subject) => {
@@ -78,9 +84,12 @@ module.exports = function(eleventyConfig) {
       "devops-orchestration": "DevOps & Orchestration",
       "game-dev-physics": "Game Dev & Physics",
       "other-topics": "Other Topics",
-      "study-plan": "Study Plan"
+      "study-plan": "Study Plan",
+      "home": "Home",
+      "game-development-physics": "Game Development & Physics"
     };
-    return labels[subject] || subject;
+    const key = subject.replace(/^\d+-/, "").replace(/-and-/g, "-");
+    return labels[key] || key.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
   });
 
   eleventyConfig.addFilter("tagLabel", (tag) => {
@@ -104,39 +113,80 @@ module.exports = function(eleventyConfig) {
     }, {});
   });
 
+  eleventyConfig.addFilter("stripFirstH1", (content) => {
+    return content.replace(/^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, "");
+  });
+
+  eleventyConfig.addFilter("noteNeighbors", (notes, inputPath, subject) => {
+    const subjectNotes = notes.filter(note => note.data.subject === subject);
+    const currentIndex = subjectNotes.findIndex(note => path.resolve(note.inputPath) === path.resolve(inputPath));
+    if (currentIndex < 0) return { previous: null, next: null };
+    const getNeighbor = note => note ? {
+      url: note.data.url,
+      title: note.data.topic || note.data.title
+        || path.basename(note.inputPath, ".md").replace(/^\d+-/, "").replace(/[-_]+/g, " ")
+    } : null;
+
+    return {
+      previous: getNeighbor(subjectNotes[currentIndex - 1]),
+      next: getNeighbor(subjectNotes[currentIndex + 1])
+    };
+  });
+
   // ============================================
   // COLLECTIONS
   // ============================================
 
+  function prepareNote(item) {
+    const relativePath = path.relative("src/notes", item.inputPath);
+    const subjectFolder = relativePath.split(path.sep)[0];
+    const subjectSlug = subjectFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const filename = path.basename(item.inputPath, ".md");
+    const slug = filename.replace(/^\d+-/, "");
+
+    item.data.subject = subjectSlug;
+    item.data.subjectLabel = eleventyConfig.getFilter("subjectLabel")(subjectSlug);
+    item.data.subjectColor = eleventyConfig.getFilter("subjectColor")(subjectSlug);
+    item.data.sequence = getTopicSequence(item.inputPath);
+    item.data.slug = slug;
+    item.data.url = `/notes/${slug}/`;
+    return item;
+  }
+
+  function compareNotes(a, b) {
+    if (a.data.subject !== b.data.subject) {
+      return a.data.subject.localeCompare(b.data.subject);
+    }
+    if (a.data.sequence !== b.data.sequence) {
+      if (a.data.sequence === null) return 1;
+      if (b.data.sequence === null) return -1;
+      return a.data.sequence - b.data.sequence;
+    }
+    return path.basename(a.inputPath).localeCompare(path.basename(b.inputPath), undefined, { sensitivity: "base" });
+  }
+
+  function getOrderedNotes(collectionApi) {
+    return collectionApi.getFilteredByGlob("src/notes/**/*.md").map(prepareNote).sort(compareNotes);
+  }
+
   // All notes from src/notes (symlinked to Obsidian vault)
   eleventyConfig.addCollection("notes", function(collectionApi) {
-    return collectionApi.getFilteredByGlob("src/notes/**/*.md").map(item => {
-      // Extract subject from folder structure
-      const relativePath = path.relative("src/notes", item.inputPath);
-      const subjectFolder = relativePath.split(path.sep)[0];
-      const subjectSlug = subjectFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-
-      const slug = path.basename(item.inputPath, ".md").replace(/^\d+-/, "");
-      item.data.subject = subjectSlug;
-      item.data.subjectLabel = eleventyConfig.getFilter("subjectLabel")(subjectSlug);
-      item.data.subjectColor = eleventyConfig.getFilter("subjectColor")(subjectSlug);
-      item.data.slug = slug;
-      item.data.url = `/notes/${slug}/`;
-      return item;
-    }).sort((a, b) => {
-      // Sort by subject, then by filename number prefix
-      if (a.data.subject !== b.data.subject) {
-        return a.data.subject.localeCompare(b.data.subject);
-      }
-      const aNum = parseInt(path.basename(a.inputPath).match(/^(\d+)/)?.[1] || 999);
-      const bNum = parseInt(path.basename(b.inputPath).match(/^(\d+)/)?.[1] || 999);
-      return aNum - bNum;
-    });
+    return getOrderedNotes(collectionApi);
   });
+
+  // Latest numbered topics, in reverse sequence order for the home page.
+  eleventyConfig.addCollection("latestNotes", function(collectionApi) {
+    return collectionApi.getFilteredByGlob("src/notes/**/*.md").map(prepareNote)
+      .filter(note => note.data.sequence !== null)
+      .sort((a, b) => b.data.sequence - a.data.sequence
+        || a.data.subject.localeCompare(b.data.subject)
+        || path.basename(a.inputPath).localeCompare(path.basename(b.inputPath), undefined, { sensitivity: "base" }))
+      .slice(0, 5);
+    });
 
   // Subjects collection (derived from notes)
   eleventyConfig.addCollection("subjects", function(collectionApi) {
-    const notes = collectionApi.getAll().filter(item => item.data.subject);
+    const notes = getOrderedNotes(collectionApi);
     const subjects = {};
 
     notes.forEach(note => {

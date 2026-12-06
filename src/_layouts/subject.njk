@@ -18,7 +18,12 @@
 
   <!-- Notes List -->
   <section aria-labelledby="notes-heading">
-    <h2 id="notes-heading" class="sr-only">Notes in {{ subject.label }}</h2>
+    <div class="section-header">
+      <div>
+        <h2 id="notes-heading">Topics in sequence</h2>
+        <p class="section-description">Study notes are ordered by topic number.</p>
+      </div>
+    </div>
     <div class="subject-notes" role="list">
       {% for note in subject.notes %}
         <a href="{{ note.data.url | url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ subject.color }}">

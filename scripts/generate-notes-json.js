@@ -31,6 +31,7 @@ function getSubjectFromPath(filePath) {
 }
 
 function getSubjectLabel(subject) {
+  const key = subject.replace(/^\d+-/, '').replace(/-and-/g, '-');
   const labels = {
     "apache-spark-pyspark": "Apache Spark & PySpark",
     "data-modeling-warehousing": "Data Modeling & Warehousing",
@@ -43,9 +44,11 @@ function getSubjectLabel(subject) {
     "devops-orchestration": "DevOps & Orchestration",
     "game-dev-physics": "Game Dev & Physics",
     "other-topics": "Other Topics",
-    "study-plan": "Study Plan"
+    "study-plan": "Study Plan",
+    "home": "Home",
+    "game-development-physics": "Game Development & Physics"
   };
-  return labels[subject] || subject;
+  return labels[key] || key.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }
 
 function extractExcerpt(content, maxLength = 300) {
@@ -97,7 +100,8 @@ function processNotes() {
           const url = `${pathPrefix}/notes/${slug}/`;
 
           // Get title from frontmatter or filename
-          const title = data.topic || data.title || filename.replace(/^\d+-/, '').replace(/-/g, ' ');
+          const heading = markdownContent.match(/^#\s+(.+)$/m)?.[1]?.trim();
+          const title = data.topic || data.title || heading || filename.replace(/^\d+-/, '').replace(/[-_]+/g, ' ');
 
           // Tags from frontmatter
           const tags = data.tags || [];

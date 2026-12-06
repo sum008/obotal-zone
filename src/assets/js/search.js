@@ -1,6 +1,5 @@
 /**
- * Search Integration (Pagefind)
- * Handles search modal, results rendering, and keyboard navigation
+ * Search modal using the generated notes index.
  */
 
 (function() {
@@ -9,6 +8,7 @@
   let searchModal = null;
   let searchInput = null;
   let searchResults = null;
+  let searchCloseButton = null;
   let searchIndex = null;
   let debounceTimer = null;
 
@@ -22,9 +22,16 @@
     searchModal = document.querySelector('.search-modal');
     searchInput = document.querySelector('.search-modal-input');
     searchResults = document.querySelector('.search-modal-results');
+    searchCloseButton = document.querySelector('.search-modal-close');
   }
 
   function setupEventListeners() {
+    document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
+      trigger.addEventListener('click', () => openSearchModal());
+    });
+
+    document.querySelector('.header-search-input')?.addEventListener('focus', () => openSearchModal());
+
     if (!searchInput || !searchModal) return;
 
     // Input handling with debounce
@@ -48,6 +55,7 @@
         closeSearchModal();
       }
     });
+    searchCloseButton?.addEventListener('click', closeSearchModal);
 
     // Keyboard navigation in results
     searchInput.addEventListener('keydown', (e) => {
@@ -73,8 +81,6 @@
   }
 
   async function loadSearchIndex() {
-    // Pagefind will be loaded automatically if available
-    // We also create a simple JSON index for the random note feature
     try {
       const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
       const response = await fetch(`${pathPrefix}notes.json`);
@@ -94,9 +100,7 @@
       return;
     }
 
-    // If Pagefind is available, use it
     if (window.pagefind) {
-      // Pagefind handles its own UI, this is for custom modal
       searchWithPagefind(query);
     } else if (searchIndex) {
       searchLocalIndex(query);
@@ -167,7 +171,7 @@
   function renderResultItem(result) {
     const subjectColor = getSubjectColor(result.subject);
     const tags = (result.tags || []).slice(0, 3).map(tag =>
-      `<span class="tag-chip">${escapeHtml(tag)}</span>`
+      `<span class="tag-chip">${escapeHtml(formatTag(tag))}</span>`
     ).join('');
 
     const excerpt = result.excerpt
@@ -200,6 +204,7 @@
   }
 
   function getSubjectColor(subject) {
+    const key = subject.replace(/^\d+-/, '').replace(/-and-/g, '-');
     const colors = {
       'apache-spark-pyspark': '#FF6B35',
       'data-modeling-warehousing': '#4ECDC4',
@@ -214,12 +219,19 @@
       'other-topics': '#B2BEC3',
       'study-plan': '#D63031'
     };
-    return colors[subject] || '#00D4AA';
+    return colors[key] || '#00D4AA';
+  }
+
+  function formatTag(tag) {
+    return tag.split('/').pop().replace(/^\d+-/, '').replace(/[-_]+/g, ' ');
   }
 
   function openSearchModal() {
     if (searchModal && searchInput) {
       searchModal.classList.add('open');
+      document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
+        trigger.setAttribute('aria-expanded', 'true');
+      });
       searchInput.focus();
       document.body.style.overflow = 'hidden';
     }
@@ -228,6 +240,9 @@
   function closeSearchModal() {
     if (searchModal) {
       searchModal.classList.remove('open');
+      document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
+        trigger.setAttribute('aria-expanded', 'false');
+      });
       document.body.style.overflow = '';
       if (searchInput) searchInput.value = '';
       if (searchResults) searchResults.innerHTML = '';

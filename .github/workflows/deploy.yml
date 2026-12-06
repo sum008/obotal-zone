@@ -32,17 +32,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build CSS
-        run: npm run build:css
-
-      - name: Build JS
-        run: npm run build:js
-
-      - name: Build with Eleventy
-        run: npx eleventy
-
-      - name: Generate notes.json for search
-        run: node scripts/generate-notes-json.js
+      - name: Build site
+        run: npm run build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

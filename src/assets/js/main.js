@@ -15,15 +15,6 @@ import './code-blocks.js';
   'use strict';
 
   function init() {
-    // Register service worker for offline support (Phase 3)
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {
-          // SW registration failed, continue without offline support
-        });
-      });
-    }
-
     // Add keyboard shortcut help modal to page
     injectShortcutsHelp();
 

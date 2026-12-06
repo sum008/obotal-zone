@@ -10,7 +10,9 @@
   let tocSheetOpen = false;
   let shortcutsHelpOpen = false;
   let touchStartX = 0;
+  let touchStartY = 0;
   let touchEndX = 0;
+  let touchEndY = 0;
 
   // Elements
   let tocTrigger = null;
@@ -234,25 +236,33 @@
 
     document.addEventListener('touchstart', (e) => {
       touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
       touchEndX = e.changedTouches[0].screenX;
+      touchEndY = e.changedTouches[0].screenY;
       handleSwipe();
     }, { passive: true });
   }
 
   function handleSwipe() {
-    const diff = touchStartX - touchEndX;
+    const diffX = touchStartX - touchEndX;
+    const diffY = touchStartY - touchEndY;
     const threshold = 50;
+    const verticalThreshold = 100; // Allow more vertical movement before canceling horizontal swipe
 
-    if (Math.abs(diff) > threshold) {
-      if (diff > 0) {
-        // Swipe left -> next
-        navigateNext();
-      } else {
-        // Swipe right -> prev
-        navigatePrev();
+    // Check if swipe is primarily horizontal (not vertical scroll/zoom)
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > threshold) {
+      // Only trigger if vertical movement is not excessive (user is scrolling/zooming)
+      if (Math.abs(diffY) < verticalThreshold) {
+        if (diffX > 0) {
+          // Swipe left -> next
+          navigateNext();
+        } else {
+          // Swipe right -> prev
+          navigatePrev();
+        }
       }
     }
   }

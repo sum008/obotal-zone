@@ -96,6 +96,7 @@
   --max-width-prose: 72ch;
   --max-width-narrow: 56ch;
   --max-width-wide: 90ch;
+  --max-width-ultrawide: 110ch;
 
   --header-height: 64px;
   --footer-height: 56px;

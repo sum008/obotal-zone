@@ -9,12 +9,16 @@ import './navigation.js';
 import './search.js';
 import './mermaid-init.js';
 import './code-blocks.js';
+import { init as initKatex } from './katex-init.js';
 
 // Global initialization
 (function() {
   'use strict';
 
   function init() {
+    // Initialize KaTeX math rendering
+    initKatex();
+
     // Add keyboard shortcut help modal to page
     injectShortcutsHelp();
 

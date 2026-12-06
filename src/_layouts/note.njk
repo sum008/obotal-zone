@@ -52,13 +52,45 @@
       </div>
     </header>
 
-    <!-- Table of Contents (Desktop Sidebar) -->
-    {% if hasToc %}
-    <aside class="toc-sidebar" aria-label="Table of contents">
-      <h3 class="toc-title">On this page</h3>
-      <nav class="toc-sidebar-nav" aria-label="On this page"></nav>
+    <!-- Sidebar wrapper (contains TOC and Meta) -->
+    <aside class="note-sidebar" aria-label="Sidebar">
+      <!-- Table of Contents (Desktop Sidebar) -->
+      {% if hasToc %}
+      <aside class="toc-sidebar" aria-label="Table of contents">
+        <h3 class="toc-title">On this page</h3>
+        <nav class="toc-sidebar-nav" aria-label="On this page"></nav>
+      </aside>
+      {% endif %}
+
+      <!-- Meta Sidebar (Desktop) -->
+      <aside class="meta-sidebar" aria-label="Note metadata">
+        <div class="meta-section">
+          <h4 class="meta-title">Subject</h4>
+          <div class="meta-subject">
+            <span class="meta-subject-color" style="background: {{ subject | subjectColor }}"></span>
+            <span>{{ subject | subjectLabel }}</span>
+          </div>
+        </div>
+
+        {% if tags %}
+        <div class="meta-section">
+          <h4 class="meta-title">Tags</h4>
+          <div class="meta-tags">
+            {% for tag in tags %}
+              <a href="{{ ('/tags/' + (tag | slugify) + '/') | url }}" class="tag-chip">{{ tag | tagLabel }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if source_url %}
+        <div class="meta-section">
+          <h4 class="meta-title">Source</h4>
+          <a href="{{ source_url }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">View Original</a>
+        </div>
+        {% endif %}
+      </aside>
     </aside>
-    {% endif %}
 
     <!-- Note Content -->
     <div class="note-content">
@@ -66,35 +98,6 @@
         {{ content | stripFirstH1 | safe }}
       </div>
     </div>
-
-    <!-- Meta Sidebar (Desktop) -->
-    <aside class="meta-sidebar" aria-label="Note metadata">
-      <div class="meta-section">
-        <h4 class="meta-title">Subject</h4>
-        <div class="meta-subject">
-          <span class="meta-subject-color" style="background: {{ subject | subjectColor }}"></span>
-          <span>{{ subject | subjectLabel }}</span>
-        </div>
-      </div>
-
-      {% if tags %}
-      <div class="meta-section">
-        <h4 class="meta-title">Tags</h4>
-        <div class="meta-tags">
-          {% for tag in tags %}
-            <a href="{{ ('/tags/' + (tag | slugify) + '/') | url }}" class="tag-chip">{{ tag | tagLabel }}</a>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      {% if source_url %}
-      <div class="meta-section">
-        <h4 class="meta-title">Source</h4>
-        <a href="{{ source_url }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">View Original</a>
-      </div>
-      {% endif %}
-    </aside>
 
     <!-- Navigation (Prev/Next) -->
     {% if noteNavigation.previous or noteNavigation.next %}

@@ -37,6 +37,61 @@
   <!-- Main CSS -->
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | url }}">
 
+  <!-- Inline script to catch initial morphdom from Eleventy reload client BEFORE it runs -->
+  <!-- This MUST be in <head> BEFORE the reload-client.js script -->
+  <script>
+    (function() {
+      // Detect environment: viteDevServer is set in development, empty string in production
+      const isDev = "{{ viteDevServer }}" !== "";
+      console.log('[Inline] ===========================================');
+      console.log('[Inline] SCRIPT EXECUTING at:', performance.now().toFixed(2), 'ms');
+      console.log('[Inline] Environment:', isDev ? 'development' : 'production');
+      console.log('[Inline] document.readyState:', document.readyState);
+      console.log('[Inline] Initial mermaid count:', document.querySelectorAll('.mermaid').length);
+      console.log('[Inline] ===========================================');
+
+      function callMermaidInit() {
+        if (typeof window.initMermaidDiagrams === 'function') {
+          console.log('[Inline] Calling window.initMermaidDiagrams()');
+          window.initMermaidDiagrams();
+        } else {
+          console.log('[Inline] window.initMermaidDiagrams not available yet, waiting...');
+          // Wait for module to load
+          const checkLoaded = setInterval(() => {
+            if (typeof window.initMermaidDiagrams === 'function') {
+              clearInterval(checkLoaded);
+              console.log('[Inline] Module loaded, calling window.initMermaidDiagrams()');
+              window.initMermaidDiagrams();
+            }
+          }, 50);
+          // Timeout after 5 seconds
+          setTimeout(() => clearInterval(checkLoaded), 5000);
+        }
+      }
+
+      if (!isDev) {
+        // PRODUCTION: Simple one-time render, no observer, no polling
+        console.log('[Inline] Production mode: scheduling single mermaid render');
+        
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => {
+            // Small delay to ensure module is loaded
+            setTimeout(callMermaidInit, 100);
+          });
+        } else {
+          // DOM already ready
+          setTimeout(callMermaidInit, 100);
+        }
+      } else {
+        // DEVELOPMENT: Let mermaid-init.js module handle ALL initialization.
+        // The module's init() runs on DOMContentLoaded and handles live-reload.
+        // This inline script does NOT call initMermaidDiagrams() in dev.
+        console.log('[Inline] Development mode: letting mermaid-init.js module handle initialization');
+        // Do nothing - module handles it
+      }
+    })();
+  </script>
+
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -202,7 +257,16 @@
   <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Vite/JS Modules -->
-  <script type="module" src="{{ '/assets/js/main.js' | url }}"></script>
+  {% if viteDevServer %}
+    <!-- Development: Use Vite dev server for HMR and proper module loading -->
+    <script type="module">
+      window.__VITE_DEV_SERVER__ = "{{ viteDevServer }}";
+    </script>
+    <script type="module" src="{{ 'main' | viteAsset }}"></script>
+  {% else %}
+    <!-- Production: Use Vite manifest for hashed filenames -->
+    <script type="module" src="{{ 'main' | viteAsset }}"></script>
+  {% endif %}
 
   {% block scripts %}{% endblock %}
 </body>

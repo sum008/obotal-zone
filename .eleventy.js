@@ -9,6 +9,44 @@ const slugify = require("slugify");
 const fs = require("fs");
 const path = require("path");
 
+// Vite dev server URL for development mode (used for HMR and proper module loading)
+// Vite dev server runs at /assets/ base with root: "src"
+// Entry points from rollupOptions.input resolve to /assets/assets/js/{entryName}.js in dev
+const isDev = process.env.NODE_ENV !== "production";
+// Vite picks an available port starting from 3000 - read from env or default
+const viteDevServer = isDev ? (process.env.VITE_DEV_SERVER || "http://localhost:3000") : "";
+
+// Load Vite manifest for production builds (to get hashed filenames)
+let viteManifest = {};
+if (!isDev) {
+  try {
+    const manifestPath = path.join(__dirname, "_site", "assets", ".vite", "manifest.json");
+    if (fs.existsSync(manifestPath)) {
+      viteManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+    }
+  } catch (e) {
+    console.warn("Could not load Vite manifest:", e.message);
+  }
+}
+
+function getViteAsset(entryName) {
+  // In development, use the Vite dev server with base: "/"
+  // Entry points from rollupOptions.input resolve to /assets/js/{entryName}.js in dev
+  if (isDev) {
+    return `${viteDevServer}/assets/js/${entryName}.js`;
+  }
+  
+  // In production, use the manifest to get the hashed filename
+  // Manifest keys use "assets/js/entryName.js" format (relative to project root)
+  const entry = viteManifest[`assets/js/${entryName}.js`];
+  if (entry && entry.file) {
+    return `/assets/${entry.file}`;
+  }
+  
+  // Fallback
+  return `/assets/js/${entryName}.js`;
+}
+
 function getTopicSequence(inputPath) {
   const match = path.basename(inputPath).match(/^(\d+)/);
   return match ? Number(match[1]) : null;
@@ -20,14 +58,22 @@ module.exports = function(eleventyConfig) {
   // ============================================
   eleventyConfig.addPassthroughCopy("src/assets/fonts");
   eleventyConfig.addPassthroughCopy("src/assets/css");
-  eleventyConfig.addPassthroughCopy("src/assets/js");
+  // Do NOT passthrough src/assets/js - Vite builds to _site/assets/js
   eleventyConfig.addPassthroughCopy("CNAME");
 
   // ============================================
   // WATCH TARGETS
   // ============================================
   eleventyConfig.addWatchTarget("src/assets/css/");
-  eleventyConfig.addWatchTarget("src/assets/js/");
+  // Do NOT watch src/assets/js - Vite handles its own build and dev server
+
+  // ============================================
+  // GLOBAL DATA
+  // ============================================
+  eleventyConfig.addGlobalData("viteDevServer", viteDevServer);
+  
+  // Add Vite asset helper as a filter (for use in templates)
+  eleventyConfig.addFilter("viteAsset", getViteAsset);
 
   // ============================================
   // SHORTCODES
@@ -411,6 +457,11 @@ module.exports = function(eleventyConfig) {
   // DATA FILES
   // ============================================
   eleventyConfig.addDataExtension("json", (contents) => JSON.parse(contents));
+
+  // Disable liveReload to prevent reload client injection in production
+  eleventyConfig.setServerOptions({
+    liveReload: false
+  });
 
   return {
     dir: {

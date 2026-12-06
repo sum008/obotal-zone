@@ -41,6 +41,13 @@
   }
 }
 
+/* Ultra wide screens - allow prose to expand fully */
+@media (min-width: 2000px) {
+  .prose {
+    max-width: var(--max-width-ultrawide);
+  }
+}
+
 .prose h1,
 .prose h2,
 .prose h3,

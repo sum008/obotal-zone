@@ -250,6 +250,9 @@
 
 /* Extra wide screens - allow sidebars and content to expand more */
 @media (min-width: 1600px) {
+  .main-content {
+    max-width: 90vw;
+  }
   .note-article {
     max-width: 1800px;
     grid-template-columns: minmax(240px, 300px) 1fr minmax(280px, 360px);
@@ -266,8 +269,15 @@
     grid-template-columns: minmax(260px, 320px) 1fr minmax(300px, 400px);
   }
 
+  /* Use viewport-based width for ultra-wide to better utilize screen space.
+     ch units at 16px base font (110ch ≈ 1056px) are still too narrow on 2000px+ screens. */
   .note-article .note-content {
-    max-width: var(--max-width-ultrawide);
+    max-width: 85vw;
+  }
+
+  /* Allow prose content to expand to match note-content width */
+  .note-article .note-content .prose {
+    max-width: 100%;
   }
 }
 

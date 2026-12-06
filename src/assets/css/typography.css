@@ -30,6 +30,8 @@
 .prose {
   max-width: var(--max-width-prose);
   margin: 0 auto;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  line-height: var(--leading-relaxed);
 }
 
 .prose h1,
@@ -88,7 +90,15 @@
 }
 
 .prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   margin: var(--space-6) 0;
+  font-size: inherit;
+}
+
+.prose pre code {
+  font-size: clamp(0.875rem, 0.84rem + 0.2vw, 1rem);
 }
 
 .prose img {

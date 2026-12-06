@@ -340,9 +340,7 @@ module.exports = function(eleventyConfig) {
 
     if (lang && lang !== "mermaid") {
       const code = token.content;
-      const lines = code.split("\n");
-      const lineNumbers = lines.map((_, i) => `<span class="line-number" data-line="${i + 1}">${i + 1}</span>`).join("");
-      const highlightedCode = self.renderToken(tokens, idx, options);
+      const escapedCode = mdLib.utils.escapeHtml(code);
 
       return `
         <div class="code-block-wrapper">
@@ -355,7 +353,7 @@ module.exports = function(eleventyConfig) {
               </svg>
             </button>
           </div>
-          <pre class="language-${lang}"><code>${highlightedCode}</code></pre>
+          <pre class="language-${lang}"><code class="language-${lang}">${escapedCode}</code></pre>
         </div>
       `;
     }

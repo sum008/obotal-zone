@@ -1,0 +1,322 @@
+/**
+ * Navigation & Mobile Interactions
+ * Handles mobile menu, TOC bottom sheet, keyboard shortcuts, swipe navigation
+ */
+
+(function() {
+  'use strict';
+
+  // State
+  let mobileMenuOpen = false;
+  let tocSheetOpen = false;
+  let shortcutsHelpOpen = false;
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  // Elements
+  let mobileMenuBtn = null;
+  let mobileMenu = null;
+  let tocTrigger = null;
+  let tocSheet = null;
+  let tocCloseBtn = null;
+  let backToTopBtn = null;
+  let randomNoteBtn = null;
+  let readingProgress = null;
+
+  function init() {
+    cacheElements();
+    setupMobileMenu();
+    setupTOCSheet();
+    setupBackToTop();
+    setupRandomNote();
+    setupReadingProgress();
+    setupKeyboardShortcuts();
+    setupSwipeNavigation();
+    setupTOCHighlight();
+  }
+
+  function cacheElements() {
+    mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    tocTrigger = document.querySelector('[data-toc-trigger]');
+    tocSheet = document.querySelector('.mobile-toc-sheet');
+    tocCloseBtn = document.querySelector('.mobile-toc-close');
+    backToTopBtn = document.querySelector('.back-to-top');
+    randomNoteBtn = document.querySelector('.random-note-btn');
+    readingProgress = document.querySelector('.reading-progress');
+  }
+
+  // ---- Mobile Menu ----
+  function setupMobileMenu() {
+    if (!mobileMenuBtn) return;
+
+    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+    document.addEventListener('click', (e) => {
+      if (mobileMenuOpen && !mobileMenuBtn.contains(e.target)) {
+        closeMobileMenu();
+      }
+    });
+  }
+
+  function toggleMobileMenu() {
+    mobileMenuOpen = !mobileMenuOpen;
+    mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen);
+    mobileMenuBtn.setAttribute('aria-label', mobileMenuOpen ? 'Close menu' : 'Open menu');
+  }
+
+  function closeMobileMenu() {
+    mobileMenuOpen = false;
+    if (mobileMenuBtn) {
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      mobileMenuBtn.setAttribute('aria-label', 'Open menu');
+    }
+  }
+
+  // ---- TOC Bottom Sheet ----
+  function setupTOCSheet() {
+    if (!tocTrigger || !tocSheet) return;
+
+    tocTrigger.addEventListener('click', openTOCSheet);
+    tocCloseBtn?.addEventListener('click', closeTOCSheet);
+
+    // Close on overlay click
+    tocSheet.addEventListener('click', (e) => {
+      if (e.target === tocSheet) closeTOCSheet();
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tocSheetOpen) closeTOCSheet();
+    });
+  }
+
+  function openTOCSheet() {
+    tocSheetOpen = true;
+    tocSheet.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    tocTrigger?.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeTOCSheet() {
+    tocSheetOpen = false;
+    tocSheet.classList.remove('open');
+    document.body.style.overflow = '';
+    tocTrigger?.setAttribute('aria-expanded', 'false');
+  }
+
+  // ---- Back to Top ----
+  function setupBackToTop() {
+    if (!backToTopBtn) return;
+
+    window.addEventListener('scroll', throttle(() => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('visible');
+      } else {
+        backToTopBtn.classList.remove('visible');
+      }
+    }, 100));
+
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // ---- Random Note ----
+  function setupRandomNote() {
+    if (!randomNoteBtn) return;
+
+    randomNoteBtn.addEventListener('click', async () => {
+      try {
+        const response = await fetch('/notes.json');
+        if (!response.ok) throw new Error('Notes not found');
+        const notes = await response.json();
+        if (notes.length > 0) {
+          const random = notes[Math.floor(Math.random() * notes.length)];
+          window.location.href = random.url;
+        }
+      } catch (err) {
+        console.error('Random note failed:', err);
+      }
+    });
+  }
+
+  // ---- Reading Progress ----
+  function setupReadingProgress() {
+    if (!readingProgress) return;
+
+    window.addEventListener('scroll', throttle(() => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? scrollTop / docHeight : 0;
+      readingProgress.style.transform = `scaleX(${Math.min(progress, 1)})`;
+    }, 50));
+  }
+
+  // ---- Keyboard Shortcuts ----
+  function setupKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+      // Ignore if typing in input
+      if (isInputFocused()) return;
+
+      switch (e.key) {
+        case '/':
+          e.preventDefault();
+          openSearchModal();
+          break;
+        case 'j':
+          navigateNext();
+          break;
+        case 'k':
+          navigatePrev();
+          break;
+        case 'h':
+          goHome();
+          break;
+        case '?':
+          e.preventDefault();
+          toggleShortcutsHelp();
+          break;
+        case 'Escape':
+          closeAllModals();
+          break;
+      }
+    });
+  }
+
+  function isInputFocused() {
+    const active = document.activeElement;
+    return active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+  }
+
+  function openSearchModal() {
+    const modal = document.querySelector('.search-modal');
+    const input = modal?.querySelector('.search-modal-input');
+    if (modal && input) {
+      modal.classList.add('open');
+      input.focus();
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function navigateNext() {
+    const nextLink = document.querySelector('.nav-link.next');
+    if (nextLink) window.location.href = nextLink.href;
+  }
+
+  function navigatePrev() {
+    const prevLink = document.querySelector('.nav-link.prev');
+    if (prevLink) window.location.href = prevLink.href;
+  }
+
+  function goHome() {
+    window.location.href = '/';
+  }
+
+  function toggleShortcutsHelp() {
+    const help = document.querySelector('.shortcuts-help');
+    if (help) {
+      shortcutsHelpOpen = !shortcutsHelpOpen;
+      help.classList.toggle('open', shortcutsHelpOpen);
+      document.body.style.overflow = shortcutsHelpOpen ? 'hidden' : '';
+    }
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll('.search-modal, .shortcuts-help, .mobile-toc-sheet').forEach(el => {
+      el.classList.remove('open');
+    });
+    document.body.style.overflow = '';
+    shortcutsHelpOpen = false;
+    tocSheetOpen = false;
+  }
+
+  // ---- Swipe Navigation (Mobile) ----
+  function setupSwipeNavigation() {
+    if (window.innerWidth > 640) return;
+
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    }, { passive: true });
+  }
+
+  function handleSwipe() {
+    const diff = touchStartX - touchEndX;
+    const threshold = 50;
+
+    if (Math.abs(diff) > threshold) {
+      if (diff > 0) {
+        // Swipe left -> next
+        navigateNext();
+      } else {
+        // Swipe right -> prev
+        navigatePrev();
+      }
+    }
+  }
+
+  // ---- TOC Active Link Highlight ----
+  function setupTOCHighlight() {
+    const tocLinks = document.querySelectorAll('.toc-link');
+    if (tocLinks.length === 0) return;
+
+    const headings = Array.from(document.querySelectorAll('.prose h2, .prose h3')).map(h => ({
+      element: h,
+      id: h.id,
+      offsetTop: h.offsetTop
+    }));
+
+    if (headings.length === 0) return;
+
+    window.addEventListener('scroll', throttle(() => {
+      const scrollPos = window.scrollY + 100; // Offset for header
+      let activeId = null;
+
+      for (let i = headings.length - 1; i >= 0; i--) {
+        if (headings[i].offsetTop <= scrollPos) {
+          activeId = headings[i].id;
+          break;
+        }
+      }
+
+      tocLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === `#${activeId}`) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }, 50));
+  }
+
+  // ---- Utility ----
+  function throttle(fn, limit) {
+    let inThrottle;
+    return function(...args) {
+      if (!inThrottle) {
+        fn.apply(this, args);
+        inThrottle = true;
+        setTimeout(() => inThrottle = false, limit);
+      }
+    };
+  }
+
+  // Initialize
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  // Expose for manual control
+  window.Navigation = {
+    openTOCSheet,
+    closeTOCSheet,
+    openSearchModal,
+    closeAllModals
+  };
+})();

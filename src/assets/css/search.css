@@ -1,0 +1,134 @@
+/* ============================================
+   PAGEFIND SEARCH UI CUSTOMIZATION
+   ============================================ */
+
+/* Pagefind UI overrides */
+.pagefind-ui {
+  --pagefind-ui-primary: var(--color-accent);
+  --pagefind-ui-text: var(--color-text);
+  --pagefind-ui-background: var(--color-bg-elevated);
+  --pagefind-ui-border: var(--color-border);
+  --pagefind-ui-tag: var(--color-accent-dim);
+  --pagefind-ui-tag-text: var(--color-accent);
+  --pagefind-ui-input-background: var(--color-bg);
+  --pagefind-ui-input-border: var(--color-border);
+  --pagefind-ui-input-focus-border: var(--color-accent);
+  --pagefind-ui-result-background: var(--color-bg-elevated);
+  --pagefind-ui-result-hover-background: var(--color-bg-hover);
+  --pagefind-ui-result-border: var(--color-border);
+  --pagefind-ui-result-title: var(--color-text);
+  --pagefind-ui-result-excerpt: var(--color-text-muted);
+  --pagefind-ui-result-meta: var(--color-text-dim);
+  --pagefind-ui-result-mark: var(--color-accent-dim);
+  --pagefind-ui-result-mark-text: var(--color-accent);
+  --pagefind-ui-group-border: var(--color-border);
+  --pagefind-ui-group-text: var(--color-text-muted);
+  --pagefind-ui-image-background: var(--color-bg-code);
+  --pagefind-ui-font: var(--font-body);
+  --pagefind-ui-mono: var(--font-mono);
+  --pagefind-ui-scale: 1rem;
+  --pagefind-ui-radius: var(--radius-md);
+  --pagefind-ui-transition: var(--transition-fast);
+  --pagefind-ui-shadow: var(--shadow-lg);
+  --pagefind-ui-border-width: 1px;
+}
+
+/* Search input */
+.pagefind-ui__search-input {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  border-radius: var(--radius-md);
+}
+
+/* Search results */
+.pagefind-ui__result {
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.pagefind-ui__result-title {
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-base);
+  margin-bottom: var(--space-2);
+}
+
+.pagefind-ui__result-excerpt {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.pagefind-ui__result-meta {
+  font-size: var(--text-xs);
+  margin-top: var(--space-2);
+}
+
+.pagefind-ui__result-tag {
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.pagefind-ui__result-mark {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  padding: 0 0.2em;
+  border-radius: var(--radius-sm);
+}
+
+/* Search filters */
+.pagefind-ui__filters {
+  margin-bottom: var(--space-4);
+}
+
+.pagefind-ui__filter {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+}
+
+.pagefind-ui__filter--active {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+/* Search empty state */
+.pagefind-ui__message {
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Search loading */
+.pagefind-ui__search-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8);
+  color: var(--color-text-muted);
+}
+
+/* Mobile search modal integration */
+@media (max-width: 640px) {
+  .pagefind-ui {
+    --pagefind-ui-scale: 0.95rem;
+  }
+
+  .pagefind-ui__search-input {
+    padding: var(--space-3);
+    font-size: var(--text-base); /* Prevents zoom on iOS */
+  }
+}
+
+/* Custom search page (non-Pagefind UI) */
+.search-page .search-input {
+  font-size: var(--text-lg);
+  padding: var(--space-4) var(--space-5);
+  padding-left: var(--space-12);
+}
+
+.search-page .search-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

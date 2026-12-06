@@ -1,0 +1,141 @@
+{% extends "base.njk" %}
+
+{% set title = topic %}
+{% set description = topic %}
+
+{% block head %}
+<meta name="robots" content="index, follow">
+<link rel="prev" href="{{ prevNote.data.url if prevNote else '/' }}">
+<link rel="next" href="{{ nextNote.data.url if nextNote else '/' }}">
+{% endblock %}
+
+{% block content %}
+<div class="note-page">
+  <article class="note-article">
+    <!-- Note Header -->
+    <header class="note-header" style="--subject-color: {{ subjectColor }}">
+      <nav class="note-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span class="separator" aria-hidden="true">/</span>
+        <a href="/subjects/{{ subject }}/">{{ subjectLabel }}</a>
+        <span class="separator" aria-hidden="true">/</span>
+        <span aria-current="page">{{ topic }}</span>
+      </nav>
+
+      <h1 class="note-title">{{ topic }}</h1>
+
+      <!-- Note Metadata -->
+      <div class="note-meta">
+        {% if area %}
+        <span class="note-meta-item">
+          <span class="note-meta-label">Area:</span>
+          <span>{{ area }}</span>
+        </span>
+        {% endif %}
+        {% if source_url %}
+        <a href="{{ source_url }}" class="note-meta-item" target="_blank" rel="noopener" aria-label="View source">
+          <span class="note-meta-label">Source:</span>
+          <span>🔗 Original</span>
+        </a>
+        {% endif %}
+        {% if source_status %}
+        <span class="note-meta-item badge {% if source_status == 'incomplete' %}badge-warning{% endif %}">
+          {{ source_status }}
+        </span>
+        {% endif %}
+        {% if tags %}
+        <div class="note-meta-item" style="flex-wrap: wrap; gap: 4px;">
+          {% for tag in tags %}
+            <a href="/tags/{{ tag | slugify }}/" class="tag-chip">{{ tag | tagLabel }}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </header>
+
+    <!-- Table of Contents (Desktop Sidebar) -->
+    {% if toc %}
+    <aside class="toc-sidebar" aria-label="Table of contents">
+      <h3 class="toc-title">On this page</h3>
+      {{ toc | safe }}
+    </aside>
+    {% endif %}
+
+    <!-- Note Content -->
+    <div class="note-content">
+      <div class="prose">
+        {{ content | safe }}
+      </div>
+    </div>
+
+    <!-- Meta Sidebar (Desktop) -->
+    <aside class="meta-sidebar" aria-label="Note metadata">
+      <div class="meta-section">
+        <h4 class="meta-title">Subject</h4>
+        <div class="meta-subject">
+          <span class="meta-subject-color" style="background: {{ subjectColor }}"></span>
+          <span>{{ subjectLabel }}</span>
+        </div>
+      </div>
+
+      {% if tags %}
+      <div class="meta-section">
+        <h4 class="meta-title">Tags</h4>
+        <div class="meta-tags">
+          {% for tag in tags %}
+            <a href="/tags/{{ tag | slugify }}/" class="tag-chip">{{ tag | tagLabel }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if source_url %}
+      <div class="meta-section">
+        <h4 class="meta-title">Source</h4>
+        <a href="{{ source_url }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">View Original</a>
+      </div>
+      {% endif %}
+    </aside>
+
+    <!-- Navigation (Prev/Next) -->
+    {% if prevNote or nextNote %}
+    <nav class="nav-links" aria-label="Note navigation">
+      {% if prevNote %}
+      <a href="{{ prevNote.data.url }}" class="nav-link prev">
+        <div>
+          <span class="nav-label">Previous</span>
+          <span class="nav-title">{{ prevNote.data.topic }}</span>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+      </a>
+      {% endif %}
+
+      {% if nextNote %}
+      <a href="{{ nextNote.data.url }}" class="nav-link next">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
+        <div>
+          <span class="nav-label">Next</span>
+          <span class="nav-title">{{ nextNote.data.topic }}</span>
+        </div>
+      </a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </article>
+
+  <!-- Mobile TOC Content (populated by JS) -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tocContent = document.querySelector('.table-of-contents');
+      const mobileTocNav = document.querySelector('.mobile-toc-nav');
+      if (tocContent && mobileTocNav) {
+        mobileTocNav.innerHTML = tocContent.innerHTML;
+      }
+    });
+  </script>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.njk" %}
+
+{% set title = "Tag: " + tag.label %}
+{% set description = "Notes tagged with " + tag.label + " (" + tag.count + " notes)" %}
+
+{% block content %}
+<div class="tag-page">
+  <header class="tag-header" style="--subject-color: var(--color-accent)">
+    <h1 class="tag-title">
+      <span class="tag-chip" style="background: var(--color-accent-dim); color: var(--color-accent); border-color: var(--color-accent);">
+        {{ tag.label }}
+      </span>
+      <span class="tag-count">{{ tag.count }} notes</span>
+    </h1>
+    <p>Notes tagged with <strong>{{ tag.label }}</strong></p>
+  </header>
+
+  <section aria-labelledby="tag-notes-heading">
+    <h2 id="tag-notes-heading" class="sr-only">Notes with tag {{ tag.label }}</h2>
+    <div class="tag-notes" role="list">
+      {% for note in tag.notes %}
+        <a href="{{ note.data.url }}" class="subject-note-item" role="listitem" style="--subject-color: {{ note.data.subjectColor }}">
+          <span class="subject-note-number">{{ loop.index }}</span>
+          <div class="subject-note-content">
+            <h3 class="subject-note-title">{{ note.data.topic || note.data.title }}</h3>
+            <div class="subject-note-tags">
+              <span class="subject-note-tag tag-chip" style="background: var(--color-accent-dim); color: var(--color-accent); border-color: var(--color-accent);">
+                {{ tag.label }}
+              </span>
+              {% for t in (note.data.tags || []) | limit(3) %}
+                {% if t !== tag.slug %}
+                  <span class="subject-note-tag tag-chip">{{ t | tagLabel }}</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+/* ============================================
+   DESIGN TOKENS - CSS Custom Properties
+   ============================================ */
+
+:root {
+  /* ---- Color Palette ---- */
+  /* Base - Deep charcoal (not pure black) for reduced eye strain */
+  --color-bg: #0A0E14;
+  --color-bg-elevated: #111820;
+  --color-bg-hover: #1A2330;
+  --color-bg-code: #080C12;
+
+  /* Text */
+  --color-text: #E8EDF2;
+  --color-text-muted: #7A8A9A;
+  --color-text-dim: #5A6A7A;
+
+  /* Accent - Teal cyan: distinctive, evokes data flow/pipeline */
+  --color-accent: #00D4AA;
+  --color-accent-dim: rgba(0, 212, 170, 0.12);
+  --color-accent-hover: #00EBBF;
+  --color-accent-focus: rgba(0, 212, 170, 0.25);
+
+  /* Semantic */
+  --color-warning: #F5A623;
+  --color-warning-dim: rgba(245, 166, 35, 0.12);
+  --color-error: #FF4757;
+  --color-error-dim: rgba(255, 71, 87, 0.12);
+  --color-success: #2ED573;
+  --color-success-dim: rgba(46, 213, 115, 0.12);
+
+  /* Borders */
+  --color-border: #1E2A3A;
+  --color-border-hover: #2A3A4A;
+
+  /* Subject Colors (for wikilinks, cards, accents) */
+  --subject-spark: #FF6B35;
+  --subject-modeling: #4ECDC4;
+  --subject-platforms: #6C5CE7;
+  --subject-genai: #FFD93D;
+  --subject-sql: #00B894;
+  --subject-streaming: #E17055;
+  --subject-python: #74B9FF;
+  --subject-etl: #FD79A8;
+  --subject-devops: #00CEC9;
+  --subject-game: #A29BFE;
+  --subject-other: #B2BEC3;
+  --subject-plan: #D63031;
+
+  /* ---- Typography ---- */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+
+  /* Type Scale (fluid using clamp) */
+  --text-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+  --text-sm: clamp(0.8125rem, 0.75rem + 0.3vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.875rem + 0.3vw, 1rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.125rem);
+  --text-xl: clamp(1.25rem, 1.125rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1.2vw, 2rem);
+  --text-3xl: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+  --text-4xl: clamp(2.5rem, 2rem + 3vw, 4rem);
+
+  /* Line Heights */
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --leading-loose: 1.8;
+
+  /* Font Weights */
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Spacing System (4px base) ---- */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* ---- Layout ---- */
+  --max-width-prose: 72ch;
+  --max-width-narrow: 56ch;
+  --max-width-wide: 90ch;
+
+  --header-height: 64px;
+  --footer-height: 56px;
+  --sidebar-width: 280px;
+  --toc-width: 240px;
+
+  /* ---- Border Radius ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-focus: 0 0 0 3px var(--color-accent-focus);
+
+  /* ---- Transitions ---- */
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* ---- Z-Index ---- */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+/* Light theme (respects prefers-color-scheme, but dark is default) */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --color-bg: #F8FAFC;
+    --color-bg-elevated: #FFFFFF;
+    --color-bg-hover: #F1F5F9;
+    --color-bg-code: #F8FAFC;
+
+    --color-text: #0F172A;
+    --color-text-muted: #64748B;
+    --color-text-dim: #94A3B8;
+
+    --color-accent: #00A68A;
+    --color-accent-dim: rgba(0, 166, 138, 0.1);
+    --color-accent-hover: #008F77;
+
+    --color-border: #E2E8F0;
+    --color-border-hover: #CBD5E1;
+
+    --color-warning: #B45309;
+    --color-warning-dim: rgba(180, 83, 9, 0.1);
+    --color-error: #DC2626;
+    --color-error-dim: rgba(220, 38, 38, 0.1);
+    --color-success: #16A34A;
+    --color-success-dim: rgba(22, 163, 74, 0.1);
+  }
+}
+
+/* Forced dark theme */
+[data-theme="dark"] {
+  --color-bg: #0A0E14;
+  --color-bg-elevated: #111820;
+  --color-bg-hover: #1A2330;
+  --color-bg-code: #080C12;
+  --color-text: #E8EDF2;
+  --color-text-muted: #7A8A9A;
+  --color-text-dim: #5A6A7A;
+  --color-accent: #00D4AA;
+  --color-accent-dim: rgba(0, 212, 170, 0.12);
+  --color-accent-hover: #00EBBF;
+  --color-border: #1E2A3A;
+  --color-border-hover: #2A3A4A;
+}
+
+/* Forced light theme */
+[data-theme="light"] {
+  --color-bg: #F8FAFC;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-hover: #F1F5F9;
+  --color-bg-code: #F8FAFC;
+  --color-text: #0F172A;
+  --color-text-muted: #64748B;
+  --color-text-dim: #94A3B8;
+  --color-accent: #00A68A;
+  --color-accent-dim: rgba(0, 166, 138, 0.1);
+  --color-accent-hover: #008F77;
+  --color-border: #E2E8F0;
+  --color-border-hover: #CBD5E1;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-normal: 0ms;
+    --transition-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,224 @@
+/* ============================================
+   PRISM.JS SYNTAX HIGHLIGHTING - DARK THEME
+   ============================================ */
+
+/* Base */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--color-text-dim);
+}
+
+.token.punctuation {
+  color: var(--color-text-muted);
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: #F78C6C;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: #A5D6A7;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+  color: #89DDFF;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+  color: #C792EA;
+}
+
+.token.function,
+.token.class-name {
+  color: #FFCB6B;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+  color: #FF5370;
+}
+
+/* Line highlight */
+.line-highlight {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 0;
+}
+
+/* Line numbers */
+.line-numbers .line-numbers-rows {
+  border-right: 1px solid var(--color-border);
+}
+
+.line-numbers-rows > span:before {
+  color: var(--color-text-dim);
+}
+
+/* Match braces */
+.token.operator.brace-hover,
+.token.punctuation.brace-hover {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
+
+/* Diff highlighting */
+.diff-highlight .token.inserted {
+  background: rgba(46, 213, 115, 0.15);
+}
+
+.diff-highlight .token.deleted {
+  background: rgba(255, 71, 87, 0.15);
+}
+
+/* Inline code */
+:not(pre) > code.token {
+  background: var(--color-bg-code);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+}
+
+/* Command line prompt */
+.command-line-prompt {
+  color: var(--color-text-muted);
+}
+
+/* Script tags in HTML */
+.token.script {
+  color: #FFCB6B;
+}
+
+/* JSON */
+.language-json .token.property {
+  color: #89DDFF;
+}
+
+.language-json .token.string {
+  color: #A5D6A7;
+}
+
+/* YAML */
+.language-yaml .token.key {
+  color: #89DDFF;
+}
+
+.language-yaml .token.string {
+  color: #A5D6A7;
+}
+
+/* SQL */
+.language-sql .token.keyword {
+  color: #C792EA;
+}
+
+.language-sql .token.function {
+  color: #FFCB6B;
+}
+
+/* Dockerfile */
+.language-docker .token.keyword {
+  color: #C792EA;
+}
+
+.language-docker .token.string {
+  color: #A5D6A7;
+}
+
+/* Bash */
+.language-bash .token.function {
+  color: #FFCB6B;
+}
+
+.language-bash .token.keyword {
+  color: #C792EA;
+}
+
+/* Python */
+.language-python .token.decorator {
+  color: #FFCB6B;
+}
+
+.language-python .token.builtin {
+  color: #89DDFF;
+}
+
+/* TypeScript/JavaScript */
+.language-typescript .token.keyword,
+.language-javascript .token.keyword {
+  color: #C792EA;
+}
+
+.language-typescript .token.type,
+.language-javascript .token.type {
+  color: #F78C6C;
+}
+
+/* Mermaid */
+.mermaid {
+  background: var(--color-bg-code);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin: var(--space-6) 0;
+  overflow: auto;
+}
+
+.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Prism line numbers plugin override */
+.line-numbers .line-numbers-rows {
+  border-right: 1px solid var(--color-border);
+}
+
+.line-numbers-rows > span:before {
+  color: var(--color-text-dim);
+  opacity: 0.5;
+}
+
+.line-numbers:hover .line-numbers-rows > span:before {
+  opacity: 1;
+}
+
+/* Code block hover effect for copy button */
+.code-block-wrapper:hover .code-copy-btn {
+  opacity: 1;
+}
+
+/* Scrollbar for code blocks */
+.code-block-wrapper pre::-webkit-scrollbar {
+  height: 8px;
+}
+
+.code-block-wrapper pre::-webkit-scrollbar-track {
+  background: var(--color-bg-code);
+}
+
+.code-block-wrapper pre::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.code-block-wrapper pre::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}

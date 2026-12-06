@@ -16,6 +16,10 @@ const isDev = process.env.NODE_ENV !== "production";
 // Vite picks an available port starting from 3000 - read from env or default
 const viteDevServer = isDev ? (process.env.VITE_DEV_SERVER || "http://localhost:3000") : "";
 
+// Path prefix for GitHub Pages deployment (e.g., /obotal-zone/)
+// This comes from ELEVENTY_PATH_PREFIX env var or defaults to "/"
+const pathPrefix = process.env.ELEVENTY_PATH_PREFIX || "/";
+
 // Load Vite manifest for production builds (to get hashed filenames)
 let viteManifest = {};
 if (!isDev) {
@@ -40,11 +44,11 @@ function getViteAsset(entryName) {
   // Manifest keys use "assets/js/entryName.js" format (relative to project root)
   const entry = viteManifest[`assets/js/${entryName}.js`];
   if (entry && entry.file) {
-    return `/assets/${entry.file}`;
+    return `${pathPrefix}assets/${entry.file}`;
   }
   
   // Fallback
-  return `/assets/js/${entryName}.js`;
+  return `${pathPrefix}assets/js/${entryName}.js`;
 }
 
 function getTopicSequence(inputPath) {

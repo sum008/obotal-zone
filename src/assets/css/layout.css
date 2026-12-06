@@ -227,11 +227,13 @@
     overflow-y: auto;
   }
 
-  /* Note content in column 2, row 2 */
+  /* Note content in column 2, row 2 - constrain width for readability on ultra-wide screens */
   .note-content {
     grid-column: 2;
     grid-row: 2;
     margin: 0;
+    max-width: var(--max-width-wide);
+    justify-self: center;
   }
 
   /* Meta sidebar in column 3, row 2 */
@@ -256,25 +258,16 @@
 
 /* Ultra wide screens */
 @media (min-width: 2000px) {
+  .main-content {
+    max-width: 95vw;
+  }
   .note-article {
     max-width: 95vw;
     grid-template-columns: minmax(260px, 320px) 1fr minmax(300px, 400px);
   }
-}
 
-/* Extra wide screens - allow sidebars and content to expand more */
-@media (min-width: 1600px) {
-  .note-article {
-    max-width: 1800px;
-    grid-template-columns: minmax(240px, 300px) 1fr minmax(280px, 360px);
-  }
-}
-
-/* Ultra wide screens */
-@media (min-width: 2000px) {
-  .note-article {
-    max-width: 95vw;
-    grid-template-columns: minmax(260px, 320px) 1fr minmax(300px, 400px);
+  .note-article .note-content {
+    max-width: var(--max-width-ultrawide);
   }
 }
 
@@ -702,13 +695,15 @@ body:has(.home-page) .random-note-btn {
   line-height: var(--leading-snug);
 }
 
-.note-content {
-  max-width: var(--max-width-prose);
-  margin: 0 auto;
-}
+@media (max-width: 1199px) {
+  .note-content {
+    max-width: var(--max-width-prose);
+    margin: 0 auto;
+  }
 
-.note-content .prose {
-  max-width: none;
+  .note-content .prose {
+    max-width: none;
+  }
 }
 
 

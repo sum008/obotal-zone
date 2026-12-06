@@ -6,7 +6,7 @@
     "dev": "concurrently \"npm run dev:11ty\" \"npm run dev:vite\"",
     "dev:11ty": "VITE_DEV_SERVER=http://localhost:3000 eleventy --serve --quiet",
     "dev:vite": "vite --port 3000 --strictPort",
-    "build": "eleventy && npm run build:css && npm run build:js && node scripts/generate-notes-json.js",
+    "build": "npm run build:js && npm run build:css && eleventy && node scripts/generate-notes-json.js",
     "build:css": "postcss src/assets/css/main.css -o _site/assets/css/main.css",
     "build:js": "vite build",
     "preview": "npx serve _site",

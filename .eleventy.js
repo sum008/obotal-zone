@@ -327,9 +327,10 @@ module.exports = function(eleventyConfig) {
       const target = targetParts[0]; // target page
       const anchor = targetParts.length > 1 ? '#' + targetParts[1] : ''; // #anchor
       
-      // Match prepareNote() slug logic: preserve underscores, remove leading number prefix
-      const slug = target.trim().replace(/^\d+-/, "");
-      const url = `/notes/${slug}/${anchor}`;
+      // Match prepareNote() slug logic: slugify with lowercase, strict, remove special chars
+      // This ensures wikilinks in tables work the same as note URLs
+      const slug = slugify(target.trim(), { lower: true, strict: true, remove: /[*+~.()'"!:@]/g });
+      const url = `${pathPrefix}notes/${slug}/${anchor}`;
       
       const token = state.push("link_open", "a", 1);
       token.attrs = [["href", url], ["class", "wikilink"], ["data-wikilink", "true"], ["data-wikilink-text", wikilinkText]];

@@ -50,34 +50,14 @@ function initMermaid() {
     return;
   }
 
+  const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initialTheme = isDarkMode ? 'dark' : 'base';
+  const initialThemeVars = isDarkMode ? getDarkThemeVars() : getLightThemeVars();
+
   mermaidLib.initialize({
     startOnLoad: false,
-    theme: 'dark',
-    themeVariables: {
-      primaryColor: '#00D4AA',
-      primaryTextColor: '#E8EDF2',
-      primaryBorderColor: '#00D4AA',
-      lineColor: '#7A8A9A',
-      secondaryColor: '#1A2330',
-      tertiaryColor: '#111820',
-      background: '#0A0E14',
-      mainBkg: '#0A0E14',
-      secondBkg: '#111820',
-      tertiaryBkg: '#1A2330',
-      textColor: '#E8EDF2',
-      nodeTextColor: '#E8EDF2',
-      edgeLabelBackground: '#1A2330',
-      clusterBkg: '#111820',
-      clusterBorder: '#1E2A3A',
-      defaultLinkColor: '#7A8A9A',
-      titleColor: '#E8EDF2',
-      edgeLabelColor: '#7A8A9A',
-      nodeBorder: '#00D4AA',
-      nodeFill: '#1A2330',
-      fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
-      fontSize: '14px',
-      labelFontSize: '12px'
-    },
+    theme: initialTheme,
+    themeVariables: initialThemeVars,
     securityLevel: 'loose',
     fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
     flowchart: {
@@ -107,7 +87,7 @@ function initMermaid() {
   // Render all mermaid elements
   renderMermaid();
 
-  // Re-render on theme change
+  // Re-render on theme change (custom event from theme toggle)
   window.addEventListener('themechange', ({ detail }) => {
     mermaidLib.initialize({
       theme: detail.theme === 'dark' ? 'dark' : 'base',
@@ -115,6 +95,18 @@ function initMermaid() {
     });
     renderMermaid();
   });
+
+  // Also listen for system theme changes (for mobile Safari)
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      const isDark = e.matches;
+      mermaidLib.initialize({
+        theme: isDark ? 'dark' : 'base',
+        themeVariables: isDark ? getDarkThemeVars() : getLightThemeVars()
+      });
+      renderMermaid();
+    });
+  }
 
   // Clear rendered IDs on re-initialization (morphdom replacement)
   renderedMermaidIds.clear();

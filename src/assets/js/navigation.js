@@ -44,10 +44,18 @@
 
   // ---- TOC Bottom Sheet ----
   function setupTOCSheet() {
-    if (!tocTrigger || !tocSheet) return;
+    // Populate both desktop TOC sidebar and mobile TOC sheet if they exist
+    const tocSidebarNav = document.querySelector('.toc-sidebar-nav');
+    const mobileTocNav = document.querySelector('.mobile-toc-nav');
+    
+    // If neither exists, nothing to do
+    if (!tocSidebarNav && !mobileTocNav) return;
 
     const headings = Array.from(document.querySelectorAll('.prose h2, .prose h3'));
-    const tocContainers = document.querySelectorAll('.toc-sidebar-nav, .mobile-toc-nav');
+    const tocContainers = [];
+    if (tocSidebarNav) tocContainers.push(tocSidebarNav);
+    if (mobileTocNav) tocContainers.push(mobileTocNav);
+
     tocContainers.forEach(container => {
       const list = document.createElement('ul');
       list.className = 'toc-list';
@@ -68,21 +76,24 @@
       container.replaceChildren(list);
     });
 
-    tocTrigger.addEventListener('click', openTOCSheet);
-    tocCloseBtn?.addEventListener('click', closeTOCSheet);
-    tocSheet.querySelectorAll('.mobile-toc-nav a').forEach(link => {
-      link.addEventListener('click', closeTOCSheet);
-    });
+    // Setup mobile TOC sheet interactions (only if mobile elements exist)
+    if (tocTrigger && tocSheet) {
+      tocTrigger.addEventListener('click', openTOCSheet);
+      tocCloseBtn?.addEventListener('click', closeTOCSheet);
+      tocSheet.querySelectorAll('.mobile-toc-nav a').forEach(link => {
+        link.addEventListener('click', closeTOCSheet);
+      });
 
-    // Close on overlay click
-    tocSheet.addEventListener('click', (e) => {
-      if (e.target === tocSheet) closeTOCSheet();
-    });
+      // Close on overlay click
+      tocSheet.addEventListener('click', (e) => {
+        if (e.target === tocSheet) closeTOCSheet();
+      });
 
-    // Close on Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && tocSheetOpen) closeTOCSheet();
-    });
+      // Close on Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && tocSheetOpen) closeTOCSheet();
+      });
+    }
   }
 
   function openTOCSheet() {
@@ -188,12 +199,26 @@
     const modal = document.querySelector('.search-modal');
     const input = modal?.querySelector('.search-modal-input');
     if (modal && input) {
-      modal.classList.add('open');
-      // Defer focus until after the modal transition completes (200ms)
-      requestAnimationFrame(() => {
+      // If modal is already open but input not focused, just focus it
+      if (modal.classList.contains('open')) {
         input.focus();
-      });
+        return;
+      }
+      modal.classList.add('open');
       document.body.style.overflow = 'hidden';
+      
+      // Wait for transition to complete before focusing (transition is 200ms)
+      // Use setTimeout to ensure the modal is fully visible before focusing
+      // Increased to 300ms to account for transform transition on modal content
+      setTimeout(() => {
+        input.focus();
+        // Force focus again on next frame as a fallback
+        requestAnimationFrame(() => input.focus());
+        // Clear any '/' character that may have been typed during keydown/keypress
+        if (input.value === '/') {
+          input.value = '';
+        }
+      }, 300); // Slightly longer than CSS transitions (200ms opacity + 200ms transform)
     }
   }
 
@@ -253,7 +278,9 @@
     const diffX = touchStartX - touchEndX;
     const diffY = touchStartY - touchEndY;
     const threshold = 50;
-    const verticalThreshold = 100; // Allow more vertical movement before canceling horizontal swipe
+    // Increased vertical threshold to 150px to better distinguish scroll/zoom from horizontal swipe
+    // This prevents accidental navigation when user is zooming or scrolling vertically
+    const verticalThreshold = 150; // Allow more vertical movement before canceling horizontal swipe
 
     // Check if swipe is primarily horizontal (not vertical scroll/zoom)
     if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > threshold) {

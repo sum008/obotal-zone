@@ -101,20 +101,8 @@
       return;
     }
 
-    if (window.pagefind) {
-      searchWithPagefind(query);
-    } else if (searchIndex) {
-      searchLocalIndex(query);
-    }
-  }
-
-  async function searchWithPagefind(query) {
-    // Pagefind search API
-    try {
-      const results = await window.pagefind.search(query);
-      renderResults(results.results.slice(0, 10));
-    } catch (err) {
-      console.error('Pagefind search failed:', err);
+    // Use local search index (Pagefind web components are used on /search/ page)
+    if (searchIndex) {
       searchLocalIndex(query);
     }
   }
@@ -229,15 +217,29 @@
 
   function openSearchModal() {
     if (searchModal && searchInput) {
+      // If modal is already open but input not focused, just focus it
+      if (searchModal.classList.contains('open')) {
+        searchInput.focus();
+        return;
+      }
       searchModal.classList.add('open');
       document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
         trigger.setAttribute('aria-expanded', 'true');
       });
-      // Defer focus until after the modal transition completes (200ms)
-      requestAnimationFrame(() => {
-        searchInput.focus();
-      });
       document.body.style.overflow = 'hidden';
+      
+      // Wait for transition to complete before focusing (transition is 200ms)
+      // Use setTimeout to ensure the modal is fully visible before focusing
+      // Increased to 300ms to account for transform transition on modal content
+      setTimeout(() => {
+        searchInput.focus();
+        // Force focus again on next frame as a fallback
+        requestAnimationFrame(() => searchInput.focus());
+        // Clear any '/' character that may have been typed during keydown/keypress
+        if (searchInput.value === '/') {
+          searchInput.value = '';
+        }
+      }, 300); // Slightly longer than CSS transitions (200ms opacity + 200ms transform)
     }
   }
 

@@ -189,7 +189,10 @@
     const input = modal?.querySelector('.search-modal-input');
     if (modal && input) {
       modal.classList.add('open');
-      input.focus();
+      // Defer focus until after the modal transition completes (200ms)
+      requestAnimationFrame(() => {
+        input.focus();
+      });
       document.body.style.overflow = 'hidden';
     }
   }

@@ -283,7 +283,68 @@ module.exports = function(eleventyConfig) {
     breaks: true,
     linkify: true,
     typographer: true
-  })
+  });
+
+  // Custom inline rule for Obsidian-style wikilinks [[Topic Name]] and [[Target|Display Text]]
+  // Must be added before other inline rules to intercept [[...]] syntax
+  // Matches the slug generation in prepareNote(): preserves underscores, removes leading number prefix
+  mdLib.inline.ruler.before("link", "wikilink", function wikilink(state, silent) {
+    const start = state.pos;
+    const max = state.posMax;
+
+    // Must start with [[
+    if (start + 2 > max || state.src.charCodeAt(start) !== 0x5B /* [ */ || state.src.charCodeAt(start + 1) !== 0x5B /* [ */) {
+      return false;
+    }
+
+    // Find closing ]]
+    let end = start + 2;
+    while (end + 1 < max) {
+      if (state.src.charCodeAt(end) === 0x5D /* ] */ && state.src.charCodeAt(end + 1) === 0x5D /* ] */) {
+        break;
+      }
+      end++;
+    }
+
+    if (end + 1 >= max) {
+      return false; // No closing ]]
+    }
+
+    const wikilinkText = state.src.slice(start + 2, end).trim();
+    if (!wikilinkText) {
+      return false; // Empty wikilink
+    }
+
+    if (!silent) {
+      // Parse wikilink: [[target#anchor|display text]] or [[target|display text]] or [[target]]
+      // Split by | first to get display text
+      const parts = wikilinkText.split('|');
+      const targetPart = parts[0]; // target#anchor or target
+      const displayText = parts.length > 1 ? parts[1] : targetPart; // display text or full target if no pipe
+      
+      // Split target by # to get anchor
+      const targetParts = targetPart.split('#');
+      const target = targetParts[0]; // target page
+      const anchor = targetParts.length > 1 ? '#' + targetParts[1] : ''; // #anchor
+      
+      // Match prepareNote() slug logic: preserve underscores, remove leading number prefix
+      const slug = target.trim().replace(/^\d+-/, "");
+      const url = `/notes/${slug}/${anchor}`;
+      
+      const token = state.push("link_open", "a", 1);
+      token.attrs = [["href", url], ["class", "wikilink"], ["data-wikilink", "true"], ["data-wikilink-text", wikilinkText]];
+      
+      const textToken = state.push("text", "", 0);
+      textToken.content = displayText;
+      
+      state.push("link_close", "a", -1);
+    }
+
+    state.pos = end + 2;
+    return true;
+  });
+
+  mdLib
     .use(markdownItAnchor, {
       permalink: markdownItAnchor.permalink.ariaHidden({
         class: "heading-anchor",
@@ -342,28 +403,6 @@ module.exports = function(eleventyConfig) {
     })
     .use(markdownItFootnote)
     .use(markdownItMermaid);
-
-  // Custom renderer for wikilinks [[Topic Name]]
-  const defaultRender = mdLib.renderer.rules.link_open || function(tokens, idx, options, env, self) {
-    return self.renderToken(tokens, idx, options);
-  };
-
-  mdLib.renderer.rules.link_open = function(tokens, idx, options, env, self) {
-    const token = tokens[idx];
-    const href = token.attrGet("href");
-
-    // Check if it's a wikilink (starts with [[ and ends with ]])
-    if (href && href.startsWith("[[")) {
-      const wikilinkText = href.slice(2, -2);
-      const slug = slugify(wikilinkText, { lower: true, strict: true, remove: /[*+~.()'"!:@]/g });
-      token.attrSet("href", eleventyConfig.getFilter("url")(`/notes/${slug}/`));
-      token.attrSet("class", "wikilink");
-      token.attrSet("data-wikilink", "true");
-      token.attrSet("data-wikilink-text", wikilinkText);
-    }
-
-    return defaultRender(tokens, idx, options, env, self);
-  };
 
   // Custom fence renderer for Mermaid
   const defaultFence = mdLib.renderer.rules.fence || function(tokens, idx, options, env, self) {

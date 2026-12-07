@@ -30,7 +30,8 @@
       trigger.addEventListener('click', () => openSearchModal());
     });
 
-    document.querySelector('.header-search-input')?.addEventListener('focus', () => openSearchModal());
+    // Note: .header-search-input focus event removed - clicking header search should NOT open modal
+    // Modal only opens via / key (navigation.js) or search button click (data-search-trigger)
 
     if (!searchInput || !searchModal) return;
 
@@ -232,7 +233,10 @@
       document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
         trigger.setAttribute('aria-expanded', 'true');
       });
-      searchInput.focus();
+      // Defer focus until after the modal transition completes (200ms)
+      requestAnimationFrame(() => {
+        searchInput.focus();
+      });
       document.body.style.overflow = 'hidden';
     }
   }

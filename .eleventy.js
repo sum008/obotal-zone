@@ -199,7 +199,7 @@ module.exports = function(eleventyConfig) {
     item.data.subjectColor = eleventyConfig.getFilter("subjectColor")(subjectSlug);
     item.data.sequence = getTopicSequence(item.inputPath);
     item.data.slug = slug;
-    item.data.url = `/notes/${slug}/`;
+    item.data.url = `${pathPrefix}notes/${slug}/`;
     return item;
   }
 

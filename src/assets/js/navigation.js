@@ -207,9 +207,9 @@
       modal.classList.add('open');
       document.body.style.overflow = 'hidden';
       
-      // Wait for transition to complete before focusing (transition is 200ms)
-      // Use setTimeout to ensure the modal is fully visible before focusing
-      // Increased to 300ms to account for transform transition on modal content
+      // Wait for transition to complete before focusing
+      // CSS transitions: modal opacity/visibility 200ms + content transform 200ms = ~400ms total
+      // Use 500ms to ensure modal is fully visible before focusing
       setTimeout(() => {
         input.focus();
         // Force focus again on next frame as a fallback
@@ -218,7 +218,7 @@
         if (input.value === '/') {
           input.value = '';
         }
-      }, 300); // Slightly longer than CSS transitions (200ms opacity + 200ms transform)
+      }, 500); // Longer than combined CSS transitions (400ms)
     }
   }
 

@@ -248,15 +248,6 @@
   }
 }
 
-/* Override the generic sticky positioning for sidebars at 1024px+
-   since note-article grid now handles positioning properly */
-@media (min-width: 1024px) {
-  .note-article .toc-sidebar,
-  .note-article .meta-sidebar {
-    position: static;
-    max-height: none;
-  }
-}
 
 /* Extra wide screens - allow sidebars and content to expand more */
 @media (min-width: 1600px) {

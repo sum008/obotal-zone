@@ -1,289 +1,395 @@
 /**
- * Search modal using the generated notes index.
+ * Search modal, desktop header search dropdown, and dedicated /search/ page.
  */
 
-(function() {
-  'use strict';
+import {
+  escapeHtml,
+  loadNotesIndex,
+  renderResultMarkup,
+  searchNotes,
+} from "./search-utils.js";
+
+(function () {
+  "use strict";
 
   let searchModal = null;
   let searchInput = null;
   let searchResults = null;
   let searchCloseButton = null;
   let searchIndex = null;
-  let debounceTimer = null;
+  let modalDebounceTimer = null;
 
   function init() {
     cacheElements();
-    setupEventListeners();
-    loadSearchIndex();
+    setupModalListeners();
+    setupHeaderSearch();
+    setupSearchPage();
+    loadNotesIndex().then((data) => {
+      searchIndex = data;
+    });
   }
 
   function cacheElements() {
-    searchModal = document.querySelector('.search-modal');
-    searchInput = document.querySelector('.search-modal-input');
-    searchResults = document.querySelector('.search-modal-results');
-    searchCloseButton = document.querySelector('.search-modal-close');
+    searchModal = document.querySelector(".search-modal");
+    searchInput = document.querySelector(".search-modal-input");
+    searchResults = document.querySelector(".search-modal-results");
+    searchCloseButton = document.querySelector(".search-modal-close");
   }
 
-  function setupEventListeners() {
-    document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
-      trigger.addEventListener('click', () => openSearchModal());
+  function setupModalListeners() {
+    document.querySelectorAll("[data-search-trigger]").forEach((trigger) => {
+      trigger.addEventListener("click", () => openSearchModal());
     });
-
-    // Note: .header-search-input focus event removed - clicking header search should NOT open modal
-    // Modal only opens via / key (navigation.js) or search button click (data-search-trigger)
 
     if (!searchInput || !searchModal) return;
 
-    // Input handling with debounce
-    searchInput.addEventListener('input', (e) => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        performSearch(e.target.value);
-      }, 150);
+    searchInput.addEventListener("input", (e) => {
+      clearTimeout(modalDebounceTimer);
+      modalDebounceTimer = setTimeout(() => {
+        performModalSearch(e.target.value);
+      }, 100);
     });
 
-    // Close on Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && searchModal?.classList.contains('open')) {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && searchModal.classList.contains("open")) {
         closeSearchModal();
       }
     });
 
-    // Close on overlay click
-    searchModal.addEventListener('click', (e) => {
-      if (e.target === searchModal || e.target.classList.contains('search-modal-overlay')) {
+    searchModal.addEventListener("click", (e) => {
+      if (
+        e.target === searchModal ||
+        e.target.classList.contains("search-modal-overlay")
+      ) {
         closeSearchModal();
       }
     });
-    searchCloseButton?.addEventListener('click', closeSearchModal);
 
-    // Keyboard navigation in results
-    searchInput.addEventListener('keydown', (e) => {
-      if (!searchResults) return;
+    searchCloseButton?.addEventListener("click", closeSearchModal);
 
-      const items = searchResults.querySelectorAll('.search-modal-result');
-      const activeIndex = Array.from(items).findIndex(el => el.classList.contains('focused'));
+    bindArrowNavigation(
+      searchInput,
+      () => searchResults,
+      ".search-modal-result",
+      () => {
+        closeSearchModal();
+      },
+    );
+  }
 
-      if (e.key === 'ArrowDown') {
+  function setupHeaderSearch() {
+    const container = document.querySelector(".header-search");
+    const input = document.querySelector(".header-search-input");
+    if (!container || !input) return;
+
+    const dropdown = document.createElement("div");
+    dropdown.className = "header-search-dropdown";
+    dropdown.setAttribute("role", "listbox");
+    dropdown.setAttribute("aria-label", "Quick search results");
+    container.appendChild(dropdown);
+
+    let timer = null;
+
+    function hideDropdown() {
+      dropdown.classList.remove("open");
+      dropdown.innerHTML = "";
+    }
+
+    async function runHeaderSearch(query) {
+      const trimmed = query.trim();
+      if (!trimmed) {
+        hideDropdown();
+        return;
+      }
+
+      const index = searchIndex || (await loadNotesIndex());
+      searchIndex = index;
+      const matches = searchNotes(index, trimmed, { limit: 6 });
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="header-search-empty">No results for "${escapeHtml(trimmed)}"</div>`;
+      } else {
+        const pathPrefix = document.documentElement.dataset.pathPrefix || "/";
+        const itemsHtml = matches
+          .map(
+            (note) => `
+              <a href="${escapeHtml(note.url)}" class="header-search-item" role="option">
+                <span class="header-search-item-title">${escapeHtml(note.title)}</span>
+                <span class="header-search-item-subject">${escapeHtml(note.subjectLabel || note.subject)}</span>
+              </a>
+            `,
+          )
+          .join("");
+        dropdown.innerHTML = `${itemsHtml}<a href="${escapeHtml(`${pathPrefix}search/?q=${encodeURIComponent(trimmed)}`)}" class="header-search-all">View all results in Search →</a>`;
+      }
+      dropdown.classList.add("open");
+    }
+
+    input.addEventListener("input", (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => runHeaderSearch(e.target.value), 100);
+    });
+
+    input.addEventListener("focus", () => {
+      if (input.value.trim()) {
+        runHeaderSearch(input.value);
+      }
+    });
+
+    input.addEventListener("keydown", (e) => {
+      const items = dropdown.querySelectorAll(
+        ".header-search-item, .header-search-all",
+      );
+      const activeIndex = Array.from(items).findIndex((el) =>
+        el.classList.contains("focused"),
+      );
+
+      if (e.key === "ArrowDown" && items.length > 0) {
         e.preventDefault();
-        focusResult(items, activeIndex + 1);
-      } else if (e.key === 'ArrowUp') {
+        focusItem(
+          items,
+          activeIndex < 0 ? 0 : (activeIndex + 1) % items.length,
+        );
+      } else if (e.key === "ArrowUp" && items.length > 0) {
         e.preventDefault();
-        focusResult(items, activeIndex - 1);
-      } else if (e.key === 'Enter') {
+        focusItem(items, activeIndex <= 0 ? items.length - 1 : activeIndex - 1);
+      } else if (e.key === "Enter") {
         const focused = items[activeIndex];
         if (focused) {
           e.preventDefault();
           window.location.href = focused.href;
+        } else if (input.value.trim()) {
+          e.preventDefault();
+          const pathPrefix = document.documentElement.dataset.pathPrefix || "/";
+          window.location.href = `${pathPrefix}search/?q=${encodeURIComponent(input.value.trim())}`;
         }
+      } else if (e.key === "Escape") {
+        hideDropdown();
+        input.blur();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!container.contains(e.target)) {
+        hideDropdown();
       }
     });
   }
 
-  async function loadSearchIndex() {
-    try {
-      const pathPrefix = document.documentElement.dataset.pathPrefix || '/';
-      const response = await fetch(`${pathPrefix}notes.json`);
-      if (response.ok) {
-        searchIndex = await response.json();
-      }
-    } catch (err) {
-      console.debug('Search index not available:', err);
+  function setupSearchPage() {
+    const input = document.getElementById("search-input");
+    const results = document.getElementById("search-results");
+    if (!input || !results) return;
+
+    const filters = document.querySelectorAll(".search-filter");
+    let currentFilter = "all";
+    let debounceTimer = null;
+    let pageNotesIndex = null;
+
+    const initialQuery =
+      new URLSearchParams(window.location.search).get("q") || "";
+    if (initialQuery) {
+      input.value = initialQuery;
     }
+
+    function renderEmptyPrompt() {
+      results.innerHTML = `
+        <div class="search-empty">
+          <svg class="empty-state-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <p class="empty-state-title">Start searching...</p>
+          <p class="empty-state-desc">Type above to find notes by title, content, tags, or subject</p>
+        </div>
+      `;
+    }
+
+    async function performPageSearch(query) {
+      if (!query.trim()) {
+        renderEmptyPrompt();
+        return;
+      }
+
+      if (!pageNotesIndex) {
+        pageNotesIndex = searchIndex || (await loadNotesIndex());
+        searchIndex = pageNotesIndex;
+      }
+
+      const scored = searchNotes(pageNotesIndex, query, {
+        subjectFilter: currentFilter,
+        limit: 25,
+      });
+
+      if (scored.length === 0) {
+        results.innerHTML = `
+          <div class="search-empty">
+            <svg class="empty-state-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <p class="empty-state-title">No results for "<strong>${escapeHtml(query)}</strong>"</p>
+            <p class="empty-state-desc">Try different keywords or adjust filters</p>
+          </div>
+        `;
+        return;
+      }
+
+      results.innerHTML = scored
+        .map((note) => renderResultMarkup(note, query, "search-result"))
+        .join("");
+    }
+
+    filters.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filters.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
+        currentFilter = btn.dataset.filter || "all";
+        if (input.value.trim()) {
+          performPageSearch(input.value);
+        }
+      });
+    });
+
+    input.addEventListener("input", (e) => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => performPageSearch(e.target.value), 100);
+    });
+
+    bindArrowNavigation(
+      input,
+      () => results,
+      ".search-result",
+      () => {
+        input.value = "";
+        performPageSearch("");
+      },
+    );
+
+    loadNotesIndex().then((data) => {
+      pageNotesIndex = data;
+      searchIndex = data;
+      if (input.value.trim()) {
+        performPageSearch(input.value);
+      }
+    });
+
+    input.focus();
   }
 
-  function performSearch(query) {
+  function bindArrowNavigation(inputEl, getContainer, itemSelector, onEscape) {
+    inputEl.addEventListener("keydown", (e) => {
+      const container = getContainer();
+      if (!container) return;
+
+      const items = container.querySelectorAll(itemSelector);
+      const activeIndex = Array.from(items).findIndex((el) =>
+        el.classList.contains("focused"),
+      );
+
+      if (e.key === "ArrowDown" && items.length > 0) {
+        e.preventDefault();
+        focusItem(
+          items,
+          activeIndex < 0 ? 0 : (activeIndex + 1) % items.length,
+        );
+      } else if (e.key === "ArrowUp" && items.length > 0) {
+        e.preventDefault();
+        focusItem(items, activeIndex <= 0 ? items.length - 1 : activeIndex - 1);
+      } else if (e.key === "Enter") {
+        const focused = items[activeIndex] || items[0];
+        if (focused) {
+          e.preventDefault();
+          window.location.href = focused.href;
+        }
+      } else if (e.key === "Escape") {
+        onEscape?.();
+      }
+    });
+  }
+
+  async function performModalSearch(query) {
     if (!searchResults) return;
 
     if (!query.trim()) {
-      searchResults.innerHTML = '';
+      searchResults.innerHTML = "";
       return;
     }
 
-    // Use local search index (Pagefind web components are used on /search/ page)
-    if (searchIndex) {
-      searchLocalIndex(query);
+    if (!searchIndex) {
+      searchIndex = await loadNotesIndex();
     }
-  }
 
-  function searchLocalIndex(query) {
-    if (!searchIndex) return;
-
-    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 1);
-    const scored = searchIndex.map(note => {
-      let score = 0;
-      const searchable = `${note.title} ${note.subject} ${(note.tags || []).join(' ')} ${note.excerpt || ''}`.toLowerCase();
-
-      terms.forEach(term => {
-        // Title match (highest weight)
-        if (note.title.toLowerCase().includes(term)) score += 10;
-        // Subject match
-        if (note.subject.toLowerCase().includes(term)) score += 5;
-        // Tag match
-        if ((note.tags || []).some(t => t.toLowerCase().includes(term))) score += 5;
-        // Excerpt/body match
-        if (searchable.includes(term)) score += 1;
-      });
-
-      return { ...note, score };
-    }).filter(r => r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 10);
-
-    renderResults(scored);
-  }
-
-  function renderResults(results) {
-    if (!searchResults) return;
-
-    if (results.length === 0) {
+    const scored = searchNotes(searchIndex, query, { limit: 10 });
+    if (scored.length === 0) {
       searchResults.innerHTML = `
         <div class="search-modal-empty">
-          <p>No results found for "<strong>${escapeHtml(searchInput.value)}</strong>"</p>
+          <p>No results found for "<strong>${escapeHtml(query)}</strong>"</p>
           <p class="empty-state-desc">Try different keywords or check spelling</p>
         </div>
       `;
       return;
     }
 
-    searchResults.innerHTML = results.map(renderResultItem).join('');
+    searchResults.innerHTML = scored
+      .map((note) => renderResultMarkup(note, query, "search-modal-result"))
+      .join("");
+  }
 
-    // Add click handlers
-    searchResults.querySelectorAll('.search-modal-result').forEach(el => {
-      el.addEventListener('click', () => {
-        window.location.href = el.dataset.href;
+  function openSearchModal(initialQuery = "") {
+    if (!searchModal || !searchInput) return;
+
+    if (!searchModal.classList.contains("open")) {
+      searchModal.classList.add("open");
+      document.querySelectorAll("[data-search-trigger]").forEach((trigger) => {
+        trigger.setAttribute("aria-expanded", "true");
       });
-    });
-  }
-
-  function renderResultItem(result) {
-    const subjectColor = getSubjectColor(result.subject);
-    const tags = (result.tags || []).slice(0, 3).map(tag =>
-      `<span class="tag-chip">${escapeHtml(formatTag(tag))}</span>`
-    ).join('');
-
-    const excerpt = result.excerpt
-      ? highlightTerms(result.excerpt, searchInput.value)
-      : '';
-
-    return `
-      <a href="${escapeHtml(result.url)}" class="search-modal-result" data-href="${escapeHtml(result.url)}">
-        <div class="search-modal-result-title">${highlightTerms(result.title, searchInput.value)}</div>
-        <div class="search-modal-result-meta">
-          <span class="tag-chip" style="background: ${subjectColor}20; color: ${subjectColor}; border-color: ${subjectColor}40;">
-            ${escapeHtml(result.subjectLabel || result.subject)}
-          </span>
-          ${tags}
-        </div>
-        ${excerpt ? `<div class="search-modal-result-excerpt">${excerpt}</div>` : ''}
-      </a>
-    `;
-  }
-
-  function highlightTerms(text, query) {
-    if (!query.trim()) return escapeHtml(text);
-    const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 1);
-    let highlighted = escapeHtml(text);
-    terms.forEach(term => {
-      const regex = new RegExp(`(${escapeRegExp(term)})`, 'gi');
-      highlighted = highlighted.replace(regex, '<mark>$1</mark>');
-    });
-    return highlighted;
-  }
-
-  function getSubjectColor(subject) {
-    const key = subject.replace(/^\d+-/, '').replace(/-and-/g, '-');
-    const colors = {
-      'apache-spark-pyspark': '#FF6B35',
-      'data-modeling-warehousing': '#4ECDC4',
-      'data-platforms-ecosystem': '#6C5CE7',
-      'generative-ai': '#FFD93D',
-      'sql-databases': '#00B894',
-      'streaming-event-processing': '#E17055',
-      'python-dsa': '#74B9FF',
-      'etl-data-engineering': '#FD79A8',
-      'devops-orchestration': '#00CEC9',
-      'game-dev-physics': '#A29BFE',
-      'other-topics': '#B2BEC3',
-      'study-plan': '#D63031'
-    };
-    return colors[key] || '#00D4AA';
-  }
-
-  function formatTag(tag) {
-    return tag.split('/').pop().replace(/^\d+-/, '').replace(/[-_]+/g, ' ');
-  }
-
-  function openSearchModal() {
-    if (searchModal && searchInput) {
-      // If modal is already open but input not focused, just focus it
-      if (searchModal.classList.contains('open')) {
-        searchInput.focus();
-        return;
-      }
-      searchModal.classList.add('open');
-      document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
-        trigger.setAttribute('aria-expanded', 'true');
-      });
-      document.body.style.overflow = 'hidden';
-      
-      // Wait for transition to complete before focusing
-      // CSS transitions: modal opacity/visibility 200ms + content transform 200ms = ~400ms total
-      // Use 500ms to ensure modal is fully visible before focusing
-      setTimeout(() => {
-        searchInput.focus();
-        // Force focus again on next frame as a fallback
-        requestAnimationFrame(() => searchInput.focus());
-        // Clear any '/' character that may have been typed during keydown/keypress
-        if (searchInput.value === '/') {
-          searchInput.value = '';
-        }
-      }, 500); // Longer than combined CSS transitions (400ms)
+      document.body.style.overflow = "hidden";
     }
+
+    if (initialQuery) {
+      searchInput.value = initialQuery;
+      performModalSearch(initialQuery);
+    }
+
+    requestAnimationFrame(() => {
+      searchInput.focus();
+      if (searchInput.value === "/") {
+        searchInput.value = "";
+      }
+    });
   }
 
   function closeSearchModal() {
-    if (searchModal) {
-      searchModal.classList.remove('open');
-      document.querySelectorAll('[data-search-trigger]').forEach(trigger => {
-        trigger.setAttribute('aria-expanded', 'false');
-      });
-      document.body.style.overflow = '';
-      if (searchInput) searchInput.value = '';
-      if (searchResults) searchResults.innerHTML = '';
-    }
-  }
-
-  function focusResult(items, index) {
-    items.forEach((el, i) => {
-      el.classList.toggle('focused', i === index);
+    if (!searchModal) return;
+    searchModal.classList.remove("open");
+    document.querySelectorAll("[data-search-trigger]").forEach((trigger) => {
+      trigger.setAttribute("aria-expanded", "false");
     });
+    document.body.style.overflow = "";
+    if (searchInput) searchInput.value = "";
+    if (searchResults) searchResults.innerHTML = "";
+  }
+
+  function focusItem(items, index) {
+    items.forEach((el, i) => el.classList.toggle("focused", i === index));
     if (items[index]) {
-      items[index].scrollIntoView({ block: 'nearest' });
+      items[index].scrollIntoView({ block: "nearest" });
     }
   }
 
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
-  function escapeRegExp(string) {
-    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
-  // Initialize
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
   } else {
     init();
   }
 
-  // Expose
   window.Search = {
     open: openSearchModal,
-    close: closeSearchModal
+    close: closeSearchModal,
   };
 })();

@@ -11,7 +11,7 @@
       <span class="subject-icon" aria-hidden="true">{% include "src/_includes/subject-icons.njk" %}</span>
       <div>
         <h1>{{ subject.label }}</h1>
-        <p class="subject-count">{{ subject.count }} notes</p>
+        <p class="subject-count">{{ subject.count }} {{ 'note' if subject.count == 1 else 'notes' }}</p>
       </div>
     </div>
   </header>

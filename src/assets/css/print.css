@@ -59,15 +59,26 @@
   }
 
   /* Headings */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     color: black !important;
     page-break-after: avoid;
     page-break-inside: avoid;
   }
 
-  h1 { font-size: 24pt !important; }
-  h2 { font-size: 18pt !important; }
-  h3 { font-size: 14pt !important; }
+  h1 {
+    font-size: 24pt !important;
+  }
+  h2 {
+    font-size: 18pt !important;
+  }
+  h3 {
+    font-size: 14pt !important;
+  }
 
   /* Content */
   .prose,
@@ -124,7 +135,8 @@
     page-break-inside: avoid;
   }
 
-  th, td {
+  th,
+  td {
     border: 1px solid #ccc !important;
     padding: 0.5em !important;
     background: white !important;
@@ -151,10 +163,18 @@
     page-break-inside: avoid;
   }
 
-  .admonition.note { border-left-color: #0066cc !important; }
-  .admonition.tip { border-left-color: #28a745 !important; }
-  .admonition.warning { border-left-color: #ffc107 !important; }
-  .admonition.danger { border-left-color: #dc3545 !important; }
+  .admonition.note {
+    border-left-color: #0066cc !important;
+  }
+  .admonition.tip {
+    border-left-color: #28a745 !important;
+  }
+  .admonition.warning {
+    border-left-color: #ffc107 !important;
+  }
+  .admonition.danger {
+    border-left-color: #dc3545 !important;
+  }
 
   /* Mermaid */
   .mermaid {

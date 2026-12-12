@@ -14,7 +14,7 @@
     </p>
     <div class="home-hero-actions">
       <a href="{{ '/subjects/' | url }}" class="btn btn-primary btn-lg">Browse subjects</a>
-      <button type="button" class="btn btn-secondary btn-lg" data-search-trigger>Search topics</button>
+      <button type="button" class="btn btn-secondary btn-lg" aria-expanded="false" data-search-trigger>Search topics</button>
     </div>
   </section>
 
@@ -30,7 +30,7 @@
           <span class="subject-card-subject">{{ subject.label }}</span>
           <span class="subject-card-icon" aria-hidden="true">{% include "src/_includes/subject-icons.njk" %}</span>
           <h3 class="subject-card-title">{{ subject.label }}</h3>
-          <p class="subject-card-count">{{ subject.count }} notes</p>
+          <p class="subject-card-count">{{ subject.count }} {{ 'note' if subject.count == 1 else 'notes' }}</p>
         </a>
       {% endfor %}
     </div>

@@ -25,6 +25,10 @@
 
       <!-- Note Metadata -->
       <div class="note-meta">
+        <span class="note-meta-item">
+          <span class="note-meta-label">Read time:</span>
+          <span>{% readingTime content %}</span>
+        </span>
         {% if area %}
         <span class="note-meta-item">
           <span class="note-meta-label">Area:</span>
@@ -34,7 +38,7 @@
         {% if source_url %}
         <a href="{{ source_url }}" class="note-meta-item" target="_blank" rel="noopener" aria-label="View source">
           <span class="note-meta-label">Source:</span>
-          <span>🔗 Original</span>
+          <span>Original ↗</span>
         </a>
         {% endif %}
         {% if source_status %}
@@ -43,7 +47,7 @@
         </span>
         {% endif %}
         {% if tags %}
-        <div class="note-meta-item" style="flex-wrap: wrap; gap: 4px;">
+        <div class="note-meta-item note-meta-tags">
           {% for tag in tags %}
             <a href="{{ ('/tags/' + (tag | slugify) + '/') | url }}" class="tag-chip">{{ tag | tagLabel }}</a>
           {% endfor %}
@@ -52,9 +56,8 @@
       </div>
     </header>
 
-    <!-- Sidebar wrapper (contains TOC and Meta) -->
-    <aside class="note-sidebar" aria-label="Sidebar">
-      <!-- Table of Contents (Desktop Sidebar) -->
+    <!-- Sidebar wrapper (display: contents on desktop) -->
+    <div class="note-sidebar">
       {% if hasToc %}
       <aside class="toc-sidebar" aria-label="Table of contents">
         <h3 class="toc-title">On this page</h3>
@@ -62,14 +65,13 @@
       </aside>
       {% endif %}
 
-      <!-- Meta Sidebar (Desktop) -->
       <aside class="meta-sidebar" aria-label="Note metadata">
         <div class="meta-section">
           <h4 class="meta-title">Subject</h4>
-          <div class="meta-subject">
+          <a href="{{ ('/subjects/' + subject + '/') | url }}" class="meta-subject">
             <span class="meta-subject-color" style="background: {{ subject | subjectColor }}"></span>
             <span>{{ subject | subjectLabel }}</span>
-          </div>
+          </a>
         </div>
 
         {% if tags %}
@@ -86,11 +88,11 @@
         {% if source_url %}
         <div class="meta-section">
           <h4 class="meta-title">Source</h4>
-          <a href="{{ source_url }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">View Original</a>
+          <a href="{{ source_url }}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">View Original ↗</a>
         </div>
         {% endif %}
       </aside>
-    </aside>
+    </div>
 
     <!-- Note Content -->
     <div class="note-content">
@@ -104,30 +106,29 @@
     <nav class="nav-links" aria-label="Note navigation">
       {% if noteNavigation.previous %}
       <a href="{{ noteNavigation.previous.url | url }}" class="nav-link prev">
-        <div>
+        <svg class="nav-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <div class="nav-text">
           <span class="nav-label">Previous</span>
           <span class="nav-title">{{ noteNavigation.previous.title }}</span>
         </div>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M15 18l-6-6 6-6"></path>
-        </svg>
       </a>
       {% endif %}
 
       {% if noteNavigation.next %}
       <a href="{{ noteNavigation.next.url | url }}" class="nav-link next">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path d="M9 18l6-6-6-6"></path>
-        </svg>
-        <div>
+        <div class="nav-text">
           <span class="nav-label">Next</span>
           <span class="nav-title">{{ noteNavigation.next.title }}</span>
         </div>
+        <svg class="nav-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
       </a>
       {% endif %}
     </nav>
     {% endif %}
   </article>
-
 </div>
 {% endblock %}

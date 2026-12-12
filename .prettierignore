@@ -1,0 +1,9 @@
+node_modules/
+_site/
+package-lock.json
+src/notes/
+src/notes-old/
+*.md
+*.njk
+*.csv
+*.canvas

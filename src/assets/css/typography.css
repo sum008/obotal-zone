@@ -76,6 +76,17 @@
   margin-bottom: var(--space-4);
 }
 
+.prose a {
+  overflow-wrap: anywhere;
+}
+
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: var(--space-2) 0;
+}
+
 .prose ul,
 .prose ol {
   margin: var(--space-4) 0;
@@ -147,24 +158,28 @@ h4:hover .heading-anchor {
 
 /* Wikilinks */
 .wikilink {
+  --subject-color: var(--color-accent);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   padding: 0.1em 0.5em;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-dim);
-  color: var(--color-accent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--subject-color) 15%, transparent);
+  color: var(--subject-color);
   font-size: 0.9em;
   font-weight: var(--weight-medium);
   text-decoration: none;
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in srgb, var(--subject-color) 30%, transparent);
   transition: all var(--transition-fast);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .wikilink:hover {
-  background: var(--color-accent);
+  background: var(--subject-color);
   color: var(--color-bg);
+  border-color: var(--subject-color);
   text-decoration: none;
   transform: translateY(-1px);
 }
@@ -173,6 +188,24 @@ h4:hover .heading-anchor {
   content: "🔗";
   font-size: 0.8em;
   opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.wikilink.wikilink-missing {
+  --subject-color: var(--color-text-muted);
+  border-style: dashed;
+  cursor: default;
+  opacity: 0.85;
+}
+
+.wikilink.wikilink-missing:hover {
+  background: color-mix(in srgb, var(--subject-color) 15%, transparent);
+  color: var(--subject-color);
+  transform: none;
+}
+
+.wikilink.wikilink-missing::before {
+  content: "📄";
 }
 
 .wikilink[data-subject="apache-spark-pyspark"] {
@@ -202,7 +235,8 @@ h4:hover .heading-anchor {
 .wikilink[data-subject="devops-orchestration"] {
   --subject-color: var(--subject-devops);
 }
-.wikilink[data-subject="game-dev-physics"] {
+.wikilink[data-subject="game-dev-physics"],
+.wikilink[data-subject="game-development-physics"] {
   --subject-color: var(--subject-game);
 }
 .wikilink[data-subject="other-topics"] {
@@ -211,17 +245,11 @@ h4:hover .heading-anchor {
 .wikilink[data-subject="study-plan"] {
   --subject-color: var(--subject-plan);
 }
-
-.wikilink {
-  background: color-mix(in srgb, var(--subject-color) 15%, transparent);
-  color: var(--subject-color);
-  border-color: color-mix(in srgb, var(--subject-color) 30%, transparent);
+.wikilink[data-subject="home"] {
+  --subject-color: var(--color-accent);
 }
-
-.wikilink:hover {
-  background: var(--subject-color);
-  color: var(--color-bg);
-  border-color: var(--subject-color);
+.wikilink[data-subject="reference"] {
+  --subject-color: var(--color-text-muted);
 }
 
 /* Tag chips */
@@ -390,11 +418,13 @@ h4:hover .heading-anchor {
 /* Mermaid diagrams */
 .mermaid {
   background: var(--color-bg-code);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   margin: var(--space-6) 0;
-  overflow: auto;
+  overflow-x: auto;
   text-align: center;
+  max-width: 100%;
 }
 
 .mermaid svg {
@@ -408,7 +438,11 @@ h4:hover .heading-anchor {
   top: 0;
   left: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--color-accent), var(--subject-color, var(--color-accent)));
+  background: linear-gradient(
+    90deg,
+    var(--color-accent),
+    var(--subject-color, var(--color-accent))
+  );
   z-index: var(--z-fixed);
   transform-origin: left;
   transform: scaleX(0);
@@ -451,7 +485,7 @@ h4:hover .heading-anchor {
 .nav-link {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
@@ -461,7 +495,8 @@ h4:hover .heading-anchor {
   font-size: var(--text-sm);
   transition: all var(--transition-fast);
   flex: 1;
-  max-width: 45%;
+  max-width: 48%;
+  min-width: 0;
 }
 
 .nav-link:hover {
@@ -474,21 +509,36 @@ h4:hover .heading-anchor {
 
 .nav-link.prev {
   justify-content: flex-start;
+  text-align: left;
 }
 
 .nav-link.next {
   justify-content: flex-end;
+  text-align: right;
+  margin-left: auto;
+}
+
+.nav-link .nav-arrow {
+  flex-shrink: 0;
+}
+
+.nav-link .nav-text {
+  min-width: 0;
 }
 
 .nav-link .nav-label {
+  display: block;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  margin-bottom: 2px;
 }
 
 .nav-link .nav-title {
+  display: block;
   font-weight: var(--weight-medium);
+  overflow-wrap: break-word;
 }
 
 /* Subject card */
@@ -532,9 +582,19 @@ h4:hover .heading-anchor {
 }
 
 .subject-card-icon {
-  font-size: var(--text-3xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   margin-bottom: var(--space-3);
-  opacity: 0.8;
+  color: var(--subject-color);
+  opacity: 0.9;
+}
+
+.subject-card-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 .subject-card-title {
@@ -561,16 +621,21 @@ h4:hover .heading-anchor {
 
 /* Search results */
 .search-result {
+  display: block;
   padding: var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-bg-elevated);
+  text-decoration: none;
+  color: inherit;
   transition: all var(--transition-fast);
 }
 
-.search-result:hover {
+.search-result:hover,
+.search-result.focused {
   border-color: var(--color-accent);
   background: var(--color-bg-hover);
+  text-decoration: none;
 }
 
 .search-result-title {

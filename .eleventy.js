@@ -5,26 +5,102 @@ const markdownItTOC = require("markdown-it-toc-done-right");
 const markdownItContainer = require("markdown-it-container");
 const markdownItFootnote = require("markdown-it-footnote");
 const markdownItMermaid = require("markdown-it-mermaid-plugin");
-const slugify = require("slugify");
-const fs = require("fs");
-const path = require("path");
+const Prism = require("prismjs");
+const loadLanguages = require("prismjs/components/index.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const {
+  slugifyText,
+  slugifyNoteName,
+  getSubjectSlugFromPath,
+  normalizeSubjectKey,
+  getSubjectColor,
+  getSubjectLabel,
+  getTopicSequence,
+  buildNotesIndexMap,
+} = require("./scripts/note-utils");
 
-// Vite dev server URL for development mode (used for HMR and proper module loading)
-// Vite dev server runs at /assets/ base with root: "src"
-// Entry points from rollupOptions.input resolve to /assets/assets/js/{entryName}.js in dev
+// Preload Prism languages for build-time syntax highlighting
+loadLanguages([
+  "python",
+  "sql",
+  "bash",
+  "json",
+  "yaml",
+  "docker",
+  "javascript",
+  "typescript",
+  "scala",
+  "java",
+  "ini",
+  "toml",
+  "diff",
+  "markdown",
+]);
+
+const PRISM_ALIASES = {
+  py: "python",
+  pyspark: "python",
+  sh: "bash",
+  shell: "bash",
+  zsh: "bash",
+  yml: "yaml",
+  js: "javascript",
+  ts: "typescript",
+  dockerfile: "docker",
+  md: "markdown",
+  text: "plaintext",
+  txt: "plaintext",
+};
+
+const SUBJECT_ICONS = {
+  "apache-spark-pyspark":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>",
+  "data-modeling-warehousing":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><rect x='2' y='3' width='8' height='8' rx='1'/><rect x='14' y='3' width='8' height='8' rx='1'/><rect x='2' y='13' width='8' height='8' rx='1'/><rect x='14' y='13' width='8' height='8' rx='1'/></svg>",
+  "data-platforms-ecosystem":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></svg>",
+  "generative-ai":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5'/><path d='M12 14v4M9 17h6'/></svg>",
+  "sql-databases":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><rect x='2' y='3' width='20' height='14' rx='2'/><path d='M8 21h8M12 17v4'/></svg>",
+  "streaming-event-processing":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8'/><path d='M12 4v8'/><path d='M8 12h8'/></svg>",
+  "python-dsa":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5'/><path d='M8 14h8M12 11v6'/></svg>",
+  "etl-data-engineering":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M3 3h18v18H3z'/><path d='M12 8v8M8 12h8'/></svg>",
+  "devops-orchestration":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='3'/><path d='M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42'/></svg>",
+  "game-dev-physics":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10'/><path d='M12 8v8M8 12h8'/></svg>",
+  "game-development-physics":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10'/><path d='M12 8v8M8 12h8'/></svg>",
+  "other-topics":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4M12 8h.01'/></svg>",
+  "study-plan":
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><rect x='3' y='4' width='18' height='18' rx='2' ry='2'/><path d='M16 2v4M8 2v4M3 10h18'/></svg>",
+  home: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><polyline points='9 22 9 12 15 12 15 22'/></svg>",
+  reference:
+    "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/><path d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/></svg>",
+};
+
 const isDev = process.env.NODE_ENV !== "production";
-// Vite picks an available port starting from 3000 - read from env or default
-const viteDevServer = isDev ? (process.env.VITE_DEV_SERVER || "http://localhost:3000") : "";
-
-// Path prefix for GitHub Pages deployment (e.g., /obotal-zone/)
-// This comes from ELEVENTY_PATH_PREFIX env var or defaults to "/"
+const viteDevServer = isDev
+  ? process.env.VITE_DEV_SERVER || "http://localhost:3000"
+  : "";
 const pathPrefix = process.env.ELEVENTY_PATH_PREFIX || "/";
 
-// Load Vite manifest for production builds (to get hashed filenames)
 let viteManifest = {};
 if (!isDev) {
   try {
-    const manifestPath = path.join(__dirname, "_site", "assets", ".vite", "manifest.json");
+    const manifestPath = path.join(
+      __dirname,
+      "_site",
+      "assets",
+      ".vite",
+      "manifest.json",
+    );
     if (fs.existsSync(manifestPath)) {
       viteManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
     }
@@ -34,50 +110,71 @@ if (!isDev) {
 }
 
 function getViteAsset(entryName) {
-  // In development, use the Vite dev server with base: "/"
-  // Entry points from rollupOptions.input resolve to /assets/js/{entryName}.js in dev
   if (isDev) {
     return `${viteDevServer}/assets/js/${entryName}.js`;
   }
-  
-  // In production, use the manifest to get the hashed filename
-  // Manifest keys use "assets/js/entryName.js" format (relative to project root)
+
   const entry = viteManifest[`assets/js/${entryName}.js`];
   if (entry && entry.file) {
     return `${pathPrefix}assets/${entry.file}`;
   }
-  
-  // Fallback
+
   return `${pathPrefix}assets/js/${entryName}.js`;
 }
 
-function getTopicSequence(inputPath) {
-  const match = path.basename(inputPath).match(/^(\d+)/);
-  return match ? Number(match[1]) : null;
+function getViteCssAssets(entryName) {
+  if (isDev) return [];
+
+  const collected = new Set();
+  const visited = new Set();
+
+  function visit(key) {
+    if (!key || visited.has(key)) return;
+    visited.add(key);
+
+    const entry = viteManifest[key];
+    if (!entry) return;
+
+    if (Array.isArray(entry.css)) {
+      for (const cssFile of entry.css) {
+        collected.add(`${pathPrefix}assets/${cssFile}`);
+      }
+    }
+
+    if (Array.isArray(entry.imports)) {
+      for (const imp of entry.imports) {
+        visit(imp);
+      }
+    }
+  }
+
+  visit(`assets/js/${entryName}.js`);
+  return Array.from(collected);
 }
 
-module.exports = function(eleventyConfig) {
+module.exports = function (eleventyConfig) {
   // ============================================
   // PASSTHROUGH COPY
   // ============================================
   eleventyConfig.addPassthroughCopy("src/assets/fonts");
-  eleventyConfig.addPassthroughCopy("src/assets/css");
-  // Do NOT passthrough src/assets/js - Vite builds to _site/assets/js
+  if (isDev) {
+    eleventyConfig.addPassthroughCopy("src/assets/css");
+  }
   eleventyConfig.addPassthroughCopy("CNAME");
 
   // ============================================
   // WATCH TARGETS
   // ============================================
   eleventyConfig.addWatchTarget("src/assets/css/");
-  // Do NOT watch src/assets/js - Vite handles its own build and dev server
 
   // ============================================
   // GLOBAL DATA
   // ============================================
   eleventyConfig.addGlobalData("viteDevServer", viteDevServer);
-  
-  // Add Vite asset helper as a filter (for use in templates)
+  eleventyConfig.addGlobalData("isDev", isDev);
+
   eleventyConfig.addFilter("viteAsset", getViteAsset);
+  eleventyConfig.addFilter("viteCss", getViteCssAssets);
 
   // ============================================
   // SHORTCODES
@@ -85,9 +182,9 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addShortcode("year", () => `${new Date().getFullYear()}`);
 
   eleventyConfig.addShortcode("readingTime", (content) => {
-    const wordsPerMinute = 200;
-    const words = content.split(/\s+/).length;
-    const minutes = Math.ceil(words / wordsPerMinute);
+    const plainText = String(content || "").replace(/<[^>]*>/g, " ");
+    const words = plainText.trim().split(/\s+/).filter(Boolean).length;
+    const minutes = Math.max(1, Math.ceil(words / 200));
     return `${minutes} min read`;
   });
 
@@ -95,63 +192,38 @@ module.exports = function(eleventyConfig) {
   // FILTERS
   // ============================================
   eleventyConfig.addFilter("readableDate", (dateObj) => {
-    return DateTime.fromJSDate(dateObj, { zone: "utc" }).toFormat("dd MMM yyyy");
+    return DateTime.fromJSDate(dateObj, { zone: "utc" }).toFormat(
+      "dd MMM yyyy",
+    );
   });
 
-  eleventyConfig.addFilter("slugify", (str) => {
-    return slugify(str, { lower: true, strict: true, remove: /[*+~.()'"!:@]/g });
-  });
+  eleventyConfig.addFilter("slugify", (str) => slugifyText(str));
 
-  eleventyConfig.addFilter("subjectColor", (subject) => {
-    const colors = {
-      "apache-spark-pyspark": "#FF6B35",
-      "data-modeling-warehousing": "#4ECDC4",
-      "data-platforms-ecosystem": "#6C5CE7",
-      "generative-ai": "#FFD93D",
-      "sql-databases": "#00B894",
-      "streaming-event-processing": "#E17055",
-      "python-dsa": "#74B9FF",
-      "etl-data-engineering": "#FD79A8",
-      "devops-orchestration": "#00CEC9",
-      "game-dev-physics": "#A29BFE",
-      "other-topics": "#B2BEC3",
-      "study-plan": "#D63031"
-    };
-    const key = subject.replace(/^\d+-/, "").replace(/-and-/g, "-");
-    return colors[key] || "#00D4AA";
-  });
+  eleventyConfig.addFilter("subjectColor", (subject) =>
+    getSubjectColor(subject),
+  );
 
-  eleventyConfig.addFilter("subjectLabel", (subject) => {
-    const labels = {
-      "apache-spark-pyspark": "Apache Spark & PySpark",
-      "data-modeling-warehousing": "Data Modeling & Warehousing",
-      "data-platforms-ecosystem": "Data Platforms & Ecosystem",
-      "generative-ai": "Generative AI",
-      "sql-databases": "SQL & Databases",
-      "streaming-event-processing": "Streaming & Event Processing",
-      "python-dsa": "Python & DSA",
-      "etl-data-engineering": "ETL & Data Engineering",
-      "devops-orchestration": "DevOps & Orchestration",
-      "game-dev-physics": "Game Dev & Physics",
-      "other-topics": "Other Topics",
-      "study-plan": "Study Plan",
-      "home": "Home",
-      "game-development-physics": "Game Development & Physics"
-    };
-    const key = subject.replace(/^\d+-/, "").replace(/-and-/g, "-");
-    return labels[key] || key.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  eleventyConfig.addFilter("subjectLabel", (subject) =>
+    getSubjectLabel(subject),
+  );
+
+  eleventyConfig.addFilter("subjectIcon", (subject) => {
+    const key = normalizeSubjectKey(subject);
+    return SUBJECT_ICONS[key] || SUBJECT_ICONS["other-topics"];
   });
 
   eleventyConfig.addFilter("tagLabel", (tag) => {
-    return tag.split("/").pop().replace(/-/g, " ");
+    return String(tag || "")
+      .split("/")
+      .pop()
+      .replace(/^\d+-/, "")
+      .replace(/-/g, " ");
   });
 
-  eleventyConfig.addFilter("limit", (arr, n) => {
-    return arr.slice(0, n);
-  });
+  eleventyConfig.addFilter("limit", (arr, n) => arr.slice(0, n));
 
   eleventyConfig.addFilter("where", (arr, key, value) => {
-    return arr.filter(item => item.data[key] === value);
+    return arr.filter((item) => item.data[key] === value);
   });
 
   eleventyConfig.addFilter("groupBy", (arr, key) => {
@@ -164,39 +236,50 @@ module.exports = function(eleventyConfig) {
   });
 
   eleventyConfig.addFilter("stripFirstH1", (content) => {
-    return content.replace(/^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i, "");
+    return String(content || "").replace(
+      /^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/i,
+      "",
+    );
   });
 
   eleventyConfig.addFilter("noteNeighbors", (notes, inputPath, subject) => {
-    const subjectNotes = notes.filter(note => note.data.subject === subject);
-    const currentIndex = subjectNotes.findIndex(note => path.resolve(note.inputPath) === path.resolve(inputPath));
+    const subjectNotes = notes.filter((note) => note.data.subject === subject);
+    const currentIndex = subjectNotes.findIndex(
+      (note) => path.resolve(note.inputPath) === path.resolve(inputPath),
+    );
     if (currentIndex < 0) return { previous: null, next: null };
-    const getNeighbor = note => note ? {
-      url: note.data.url,
-      title: note.data.topic || note.data.title
-        || path.basename(note.inputPath, ".md").replace(/^\d+-/, "").replace(/[-_]+/g, " ")
-    } : null;
+
+    const getNeighbor = (note) =>
+      note
+        ? {
+            url: note.data.url,
+            title:
+              note.data.topic ||
+              note.data.title ||
+              path
+                .basename(note.inputPath, ".md")
+                .replace(/^\d+[\s-]+/, "")
+                .replace(/[-_]+/g, " "),
+          }
+        : null;
 
     return {
       previous: getNeighbor(subjectNotes[currentIndex - 1]),
-      next: getNeighbor(subjectNotes[currentIndex + 1])
+      next: getNeighbor(subjectNotes[currentIndex + 1]),
     };
   });
 
   // ============================================
   // COLLECTIONS
   // ============================================
-
   function prepareNote(item) {
-    const relativePath = path.relative("src/notes", item.inputPath);
-    const subjectFolder = relativePath.split(path.sep)[0];
-    const subjectSlug = subjectFolder.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const subjectSlug = getSubjectSlugFromPath(item.inputPath);
     const filename = path.basename(item.inputPath, ".md");
-    const slug = filename.replace(/^\d+-/, "");
+    const slug = slugifyNoteName(filename);
 
     item.data.subject = subjectSlug;
-    item.data.subjectLabel = eleventyConfig.getFilter("subjectLabel")(subjectSlug);
-    item.data.subjectColor = eleventyConfig.getFilter("subjectColor")(subjectSlug);
+    item.data.subjectLabel = getSubjectLabel(subjectSlug);
+    item.data.subjectColor = getSubjectColor(subjectSlug);
     item.data.sequence = getTopicSequence(item.inputPath);
     item.data.slug = slug;
     item.data.url = `/notes/${slug}/`;
@@ -212,34 +295,48 @@ module.exports = function(eleventyConfig) {
       if (b.data.sequence === null) return -1;
       return a.data.sequence - b.data.sequence;
     }
-    return path.basename(a.inputPath).localeCompare(path.basename(b.inputPath), undefined, { sensitivity: "base" });
+    return path
+      .basename(a.inputPath)
+      .localeCompare(path.basename(b.inputPath), undefined, {
+        sensitivity: "base",
+      });
   }
 
   function getOrderedNotes(collectionApi) {
-    return collectionApi.getFilteredByGlob("src/notes/**/*.md").map(prepareNote).sort(compareNotes);
+    return collectionApi
+      .getFilteredByGlob("src/notes/**/*.md")
+      .map(prepareNote)
+      .sort(compareNotes);
   }
 
-  // All notes from src/notes (symlinked to Obsidian vault)
-  eleventyConfig.addCollection("notes", function(collectionApi) {
-    return getOrderedNotes(collectionApi);
+  eleventyConfig.addCollection("notes", (collectionApi) =>
+    getOrderedNotes(collectionApi),
+  );
+
+  // Latest 6 numbered topics in reverse sequence order (balanced 2x3 / 3x2 grid)
+  eleventyConfig.addCollection("latestNotes", (collectionApi) => {
+    return collectionApi
+      .getFilteredByGlob("src/notes/**/*.md")
+      .map(prepareNote)
+      .filter((note) => note.data.sequence !== null)
+      .sort(
+        (a, b) =>
+          b.data.sequence - a.data.sequence ||
+          a.data.subject.localeCompare(b.data.subject) ||
+          path
+            .basename(a.inputPath)
+            .localeCompare(path.basename(b.inputPath), undefined, {
+              sensitivity: "base",
+            }),
+      )
+      .slice(0, 6);
   });
 
-  // Latest numbered topics, in reverse sequence order for the home page.
-  eleventyConfig.addCollection("latestNotes", function(collectionApi) {
-    return collectionApi.getFilteredByGlob("src/notes/**/*.md").map(prepareNote)
-      .filter(note => note.data.sequence !== null)
-      .sort((a, b) => b.data.sequence - a.data.sequence
-        || a.data.subject.localeCompare(b.data.subject)
-        || path.basename(a.inputPath).localeCompare(path.basename(b.inputPath), undefined, { sensitivity: "base" }))
-      .slice(0, 5);
-    });
-
-  // Subjects collection (derived from notes)
-  eleventyConfig.addCollection("subjects", function(collectionApi) {
+  eleventyConfig.addCollection("subjects", (collectionApi) => {
     const notes = getOrderedNotes(collectionApi);
     const subjects = {};
 
-    notes.forEach(note => {
+    notes.forEach((note) => {
       const subject = note.data.subject;
       if (!subjects[subject]) {
         subjects[subject] = {
@@ -247,7 +344,7 @@ module.exports = function(eleventyConfig) {
           label: note.data.subjectLabel,
           color: note.data.subjectColor,
           count: 0,
-          notes: []
+          notes: [],
         };
       }
       subjects[subject].count++;
@@ -257,15 +354,19 @@ module.exports = function(eleventyConfig) {
     return Object.values(subjects).sort((a, b) => b.count - a.count);
   });
 
-  // Tags collection
-  eleventyConfig.addCollection("tags", function(collectionApi) {
-    const notes = collectionApi.getAll().filter(item => item.data.tags);
+  eleventyConfig.addCollection("tags", (collectionApi) => {
+    const notes = collectionApi.getAll().filter((item) => item.data.tags);
     const tags = {};
 
-    notes.forEach(note => {
-      (note.data.tags || []).forEach(tag => {
+    notes.forEach((note) => {
+      (note.data.tags || []).forEach((tag) => {
         if (!tags[tag]) {
-          tags[tag] = { slug: tag, label: eleventyConfig.getFilter("tagLabel")(tag), count: 0, notes: [] };
+          tags[tag] = {
+            slug: tag,
+            label: eleventyConfig.getFilter("tagLabel")(tag),
+            count: 0,
+            notes: [],
+          };
         }
         tags[tag].count++;
         tags[tag].notes.push(note);
@@ -278,177 +379,237 @@ module.exports = function(eleventyConfig) {
   // ============================================
   // MARKDOWN LIBRARY
   // ============================================
+  const notesIndexMap = buildNotesIndexMap();
+
   const mdLib = markdownIt({
     html: true,
     breaks: true,
     linkify: true,
-    typographer: true
+    typographer: true,
   });
 
-  // Custom inline rule for Obsidian-style wikilinks [[Topic Name]] and [[Target|Display Text]]
-  // Must be added before other inline rules to intercept [[...]] syntax
-  // Matches the slug generation in prepareNote(): preserves underscores, removes leading number prefix
-  mdLib.inline.ruler.before("link", "wikilink", function wikilink(state, silent) {
-    const start = state.pos;
-    const max = state.posMax;
+  // Custom inline rule for Obsidian-style wikilinks [[Topic Name]] and [[Target#Anchor|Display]]
+  mdLib.inline.ruler.before(
+    "link",
+    "wikilink",
+    function wikilink(state, silent) {
+      const start = state.pos;
+      const max = state.posMax;
 
-    // Must start with [[
-    if (start + 2 > max || state.src.charCodeAt(start) !== 0x5B /* [ */ || state.src.charCodeAt(start + 1) !== 0x5B /* [ */) {
-      return false;
-    }
-
-    // Find closing ]]
-    let end = start + 2;
-    while (end + 1 < max) {
-      if (state.src.charCodeAt(end) === 0x5D /* ] */ && state.src.charCodeAt(end + 1) === 0x5D /* ] */) {
-        break;
+      if (
+        start + 2 > max ||
+        state.src.charCodeAt(start) !== 0x5b ||
+        state.src.charCodeAt(start + 1) !== 0x5b
+      ) {
+        return false;
       }
-      end++;
-    }
 
-    if (end + 1 >= max) {
-      return false; // No closing ]]
-    }
+      let end = start + 2;
+      while (end + 1 < max) {
+        const ch = state.src.charCodeAt(end);
+        // Reject newlines or nested '[' (prevents false positives on nested arrays like [[a], [b]])
+        if (ch === 0x0a || ch === 0x5b) {
+          return false;
+        }
+        if (ch === 0x5d && state.src.charCodeAt(end + 1) === 0x5d) {
+          break;
+        }
+        end++;
+      }
 
-    const wikilinkText = state.src.slice(start + 2, end).trim();
-    if (!wikilinkText) {
-      return false; // Empty wikilink
-    }
+      if (end + 1 >= max) {
+        return false;
+      }
 
-    if (!silent) {
-      // Parse wikilink: [[target#anchor|display text]] or [[target|display text]] or [[target]]
-      // Split by | first to get display text
-      const parts = wikilinkText.split('|');
-      const targetPart = parts[0]; // target#anchor or target
-      const displayText = parts.length > 1 ? parts[1] : targetPart; // display text or full target if no pipe
-      
-      // Split target by # to get anchor
-      const targetParts = targetPart.split('#');
-      const target = targetParts[0]; // target page
-      const anchor = targetParts.length > 1 ? '#' + targetParts[1] : ''; // #anchor
-      
-      // Match prepareNote() slug logic: slugify with lowercase, strict, remove special chars
-      // This ensures wikilinks in tables work the same as note URLs
-      const slug = slugify(target.trim(), { lower: true, strict: true, remove: /[*+~.()'"!:@]/g });
-      const url = `${pathPrefix}notes/${slug}/${anchor}`;
-      
-      const token = state.push("link_open", "a", 1);
-      token.attrs = [["href", url], ["class", "wikilink"], ["data-wikilink", "true"], ["data-wikilink-text", wikilinkText]];
-      
-      const textToken = state.push("text", "", 0);
-      textToken.content = displayText;
-      
-      state.push("link_close", "a", -1);
-    }
+      const wikilinkText = state.src.slice(start + 2, end).trim();
+      if (!wikilinkText) {
+        return false;
+      }
 
-    state.pos = end + 2;
-    return true;
-  });
+      if (!silent) {
+        const parts = wikilinkText.split("|");
+        const targetPart = parts[0].trim();
+        const displayText = (
+          parts.length > 1 ? parts.slice(1).join("|") : targetPart
+        ).trim();
+
+        const hashIndex = targetPart.indexOf("#");
+        const rawTarget = (
+          hashIndex >= 0 ? targetPart.slice(0, hashIndex) : targetPart
+        ).trim();
+        const rawAnchor =
+          hashIndex >= 0 ? targetPart.slice(hashIndex + 1).trim() : "";
+
+        const resolvedSlug = slugifyNoteName(rawTarget);
+        const resolvedNote = notesIndexMap.get(resolvedSlug);
+
+        if (resolvedNote) {
+          const anchorSlug = rawAnchor ? `#${slugifyText(rawAnchor)}` : "";
+          const url = `${pathPrefix}notes/${resolvedNote.slug}/${anchorSlug}`;
+
+          const token = state.push("link_open", "a", 1);
+          token.attrs = [
+            ["href", url],
+            ["class", "wikilink"],
+            ["data-subject", resolvedNote.subjectKey],
+            ["data-wikilink", "true"],
+          ];
+
+          const textToken = state.push("text", "", 0);
+          textToken.content = displayText;
+
+          state.push("link_close", "a", -1);
+        } else {
+          const openToken = state.push("html_inline", "", 0);
+          openToken.content =
+            '<span class="wikilink wikilink-missing" title="Referenced file is not included in web export">';
+          const textToken = state.push("text", "", 0);
+          textToken.content = displayText;
+          const closeToken = state.push("html_inline", "", 0);
+          closeToken.content = "</span>";
+        }
+      }
+
+      state.pos = end + 2;
+      return true;
+    },
+  );
+
+  // Protect LaTeX math delimiters (\(...\), \[...\], $$...$$) from markdown-it escape/emphasis mangling
+  mdLib.inline.ruler.before(
+    "escape",
+    "math_protect",
+    function mathProtect(state, silent) {
+      const start = state.pos;
+      const max = state.posMax;
+      const src = state.src;
+
+      let closeDelim = null;
+      let openLen = 0;
+
+      if (src.startsWith("\\(", start)) {
+        openLen = 2;
+        closeDelim = "\\)";
+      } else if (src.startsWith("\\[", start)) {
+        openLen = 2;
+        closeDelim = "\\]";
+      } else if (
+        src.startsWith("$$", start) &&
+        src.charCodeAt(start + 2) !== 0x24
+      ) {
+        openLen = 2;
+        closeDelim = "$$";
+      } else {
+        return false;
+      }
+
+      const closeIdx = src.indexOf(closeDelim, start + openLen);
+      if (closeIdx === -1 || closeIdx > max - closeDelim.length) {
+        return false;
+      }
+
+      const inner = src.slice(start + openLen, closeIdx);
+      if (!inner.trim()) {
+        return false;
+      }
+
+      if (closeDelim === "\\)" && inner.includes("\n\n")) {
+        return false;
+      }
+
+      if (!silent) {
+        const token = state.push("text", "", 0);
+        token.content = src.slice(start, closeIdx + closeDelim.length);
+      }
+
+      state.pos = closeIdx + closeDelim.length;
+      return true;
+    },
+  );
 
   mdLib
     .use(markdownItAnchor, {
       permalink: markdownItAnchor.permalink.ariaHidden({
         class: "heading-anchor",
         symbol: "#",
-        placement: "before",
-        level: [1, 2, 3, 4]
+        placement: "after",
+        level: [1, 2, 3, 4],
       }),
-      slugify: (s) => slugify(s, { lower: true, strict: true, remove: /[*+~.()'"!:@]/g })
+      slugify: (s) => slugifyText(s),
     })
     .use(markdownItTOC, {
       containerClass: "table-of-contents",
       listClass: "toc-list",
       itemClass: "toc-item",
       linkClass: "toc-link",
-      level: [2, 3]
+      level: [2, 3],
     })
     .use(markdownItContainer, "note", {
       validate: (params) => params.trim().match(/^note$/i),
-      render: (tokens, idx) => {
-        if (tokens[idx].nesting === 1) {
-          return '<div class="admonition note"><div class="admonition-title">📝 Note</div><div class="admonition-content">';
-        } else {
-          return '</div></div>';
-        }
-      }
+      render: (tokens, idx) =>
+        tokens[idx].nesting === 1
+          ? '<div class="admonition note"><div class="admonition-title">📝 Note</div><div class="admonition-content">'
+          : "</div></div>",
     })
     .use(markdownItContainer, "tip", {
       validate: (params) => params.trim().match(/^tip$/i),
-      render: (tokens, idx) => {
-        if (tokens[idx].nesting === 1) {
-          return '<div class="admonition tip"><div class="admonition-title">💡 Tip</div><div class="admonition-content">';
-        } else {
-          return '</div></div>';
-        }
-      }
+      render: (tokens, idx) =>
+        tokens[idx].nesting === 1
+          ? '<div class="admonition tip"><div class="admonition-title">💡 Tip</div><div class="admonition-content">'
+          : "</div></div>",
     })
     .use(markdownItContainer, "warning", {
       validate: (params) => params.trim().match(/^warning$/i),
-      render: (tokens, idx) => {
-        if (tokens[idx].nesting === 1) {
-          return '<div class="admonition warning"><div class="admonition-title">⚠️ Warning</div><div class="admonition-content">';
-        } else {
-          return '</div></div>';
-        }
-      }
+      render: (tokens, idx) =>
+        tokens[idx].nesting === 1
+          ? '<div class="admonition warning"><div class="admonition-title">⚠️ Warning</div><div class="admonition-content">'
+          : "</div></div>",
     })
     .use(markdownItContainer, "danger", {
       validate: (params) => params.trim().match(/^danger$/i),
-      render: (tokens, idx) => {
-        if (tokens[idx].nesting === 1) {
-          return '<div class="admonition danger"><div class="admonition-title">🚨 Danger</div><div class="admonition-content">';
-        } else {
-          return '</div></div>';
-        }
-      }
+      render: (tokens, idx) =>
+        tokens[idx].nesting === 1
+          ? '<div class="admonition danger"><div class="admonition-title">🚨 Danger</div><div class="admonition-content">'
+          : "</div></div>",
     })
     .use(markdownItFootnote)
     .use(markdownItMermaid);
 
-  // Custom fence renderer for Mermaid
-  const defaultFence = mdLib.renderer.rules.fence || function(tokens, idx, options, env, self) {
-    return self.renderToken(tokens, idx, options);
-  };
-
-  mdLib.renderer.rules.fence = function(tokens, idx, options, env, self) {
+  mdLib.renderer.rules.fence = function (tokens, idx) {
     const token = tokens[idx];
     const info = token.info.trim();
+    const rawLang = info.split(/\s+/)[0] || "";
+    const langLower = rawLang.toLowerCase();
 
-    if (info === "mermaid") {
+    if (langLower === "mermaid") {
       return `<div class="mermaid">${mdLib.utils.escapeHtml(token.content)}</div>`;
     }
 
-    return defaultFence(tokens, idx, options, env, self);
-  };
+    const prismLang = PRISM_ALIASES[langLower] || langLower;
+    const grammar = prismLang ? Prism.languages[prismLang] : null;
+    const codeHtml = grammar
+      ? Prism.highlight(token.content, grammar, prismLang)
+      : mdLib.utils.escapeHtml(token.content);
 
-  // Custom code block rendering with line numbers and copy button
-  const defaultCodeBlock = mdLib.renderer.rules.fence;
-  mdLib.renderer.rules.fence = function(tokens, idx, options, env, self) {
-    const token = tokens[idx];
-    const info = token.info.trim();
-    const lang = info.split(/\s+/)[0];
+    const displayLang = rawLang || "text";
+    const langClass = prismLang
+      ? `language-${mdLib.utils.escapeHtml(prismLang)}`
+      : "language-plaintext";
 
-    if (lang && lang !== "mermaid") {
-      const code = token.content;
-      const escapedCode = mdLib.utils.escapeHtml(code);
-
-      return `
-        <div class="code-block-wrapper">
-          <div class="code-block-header">
-            <span class="code-lang">${lang}</span>
-            <button class="code-copy-btn" aria-label="Copy code" title="Copy to clipboard">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-            </button>
-          </div>
-          <pre class="language-${lang}"><code class="language-${lang}">${escapedCode}</code></pre>
+    return `
+      <div class="code-block-wrapper">
+        <div class="code-block-header">
+          <span class="code-lang">${mdLib.utils.escapeHtml(displayLang)}</span>
+          <button type="button" class="code-copy-btn" aria-label="Copy code" title="Copy to clipboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
         </div>
-      `;
-    }
-
-    return defaultCodeBlock(tokens, idx, options, env, self);
+        <pre class="${langClass}"><code class="${langClass}">${codeHtml}</code></pre>
+      </div>
+    `;
   };
 
   eleventyConfig.setLibrary("md", mdLib);
@@ -467,12 +628,20 @@ module.exports = function(eleventyConfig) {
     try {
       const { errors, index } = await createIndex({
         forceLanguage: "en",
-        excludeSelectors: [".skip-search", "nav", "footer", ".code-block-wrapper", ".admonition"],
-        verbose: true
+        excludeSelectors: [
+          ".skip-search",
+          "nav",
+          "footer",
+          ".code-block-wrapper",
+          ".admonition",
+        ],
+        verbose: false,
       });
 
       if (errors.length) {
-        throw new Error(`Pagefind failed to create an index: ${errors.join("; ")}`);
+        throw new Error(
+          `Pagefind failed to create an index: ${errors.join("; ")}`,
+        );
       }
       if (!index) {
         throw new Error("Pagefind did not return an index.");
@@ -480,17 +649,21 @@ module.exports = function(eleventyConfig) {
 
       const indexingResult = await index.addDirectory({
         path: dir.output,
-        glob: "**/*.html"
+        glob: "**/*.html",
       });
       if (indexingResult.errors.length) {
-        throw new Error(`Pagefind failed to index the site: ${indexingResult.errors.join("; ")}`);
+        throw new Error(
+          `Pagefind failed to index the site: ${indexingResult.errors.join("; ")}`,
+        );
       }
 
       const outputResult = await index.writeFiles({
-        outputPath: path.join(dir.output, "_pagefind")
+        outputPath: path.join(dir.output, "_pagefind"),
       });
       if (outputResult.errors.length) {
-        throw new Error(`Pagefind failed to write the index: ${outputResult.errors.join("; ")}`);
+        throw new Error(
+          `Pagefind failed to write the index: ${outputResult.errors.join("; ")}`,
+        );
       }
     } finally {
       await close();
@@ -502,9 +675,8 @@ module.exports = function(eleventyConfig) {
   // ============================================
   eleventyConfig.addDataExtension("json", (contents) => JSON.parse(contents));
 
-  // Disable liveReload to prevent reload client injection in production
   eleventyConfig.setServerOptions({
-    liveReload: false
+    liveReload: false,
   });
 
   return {
@@ -513,11 +685,11 @@ module.exports = function(eleventyConfig) {
       output: "_site",
       includes: "_includes",
       layouts: "_layouts",
-      data: "_data"
+      data: "_data",
     },
     pathPrefix: process.env.ELEVENTY_PATH_PREFIX || "/",
     templateFormats: ["njk", "md", "html"],
     htmlTemplateEngine: "njk",
-    markdownTemplateEngine: false
+    markdownTemplateEngine: false,
   };
 };

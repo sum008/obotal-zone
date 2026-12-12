@@ -21,7 +21,7 @@
 .token.constant,
 .token.symbol,
 .token.deleted {
-  color: #F78C6C;
+  color: #f78c6c;
 }
 
 .token.selector,
@@ -30,7 +30,7 @@
 .token.char,
 .token.builtin,
 .token.inserted {
-  color: #A5D6A7;
+  color: #a5d6a7;
 }
 
 .token.operator,
@@ -38,24 +38,97 @@
 .token.url,
 .language-css .token.string,
 .style .token.string {
-  color: #89DDFF;
+  color: #89ddff;
 }
 
 .token.atrule,
 .token.attr-value,
 .token.keyword {
-  color: #C792EA;
+  color: #c792ea;
 }
 
 .token.function,
 .token.class-name {
-  color: #FFCB6B;
+  color: #ffcb6b;
 }
 
 .token.regex,
 .token.important,
 .token.variable {
-  color: #FF5370;
+  color: #ff5370;
+}
+
+/* Light theme Prism.js tokens */
+[data-theme="light"] .token.comment,
+[data-theme="light"] .token.prolog,
+[data-theme="light"] .token.doctype,
+[data-theme="light"] .token.cdata {
+  color: #64748b;
+}
+
+[data-theme="light"] .token.punctuation {
+  color: #475569;
+}
+
+[data-theme="light"] .token.property,
+[data-theme="light"] .token.tag,
+[data-theme="light"] .token.boolean,
+[data-theme="light"] .token.number,
+[data-theme="light"] .token.constant,
+[data-theme="light"] .token.symbol,
+[data-theme="light"] .token.deleted,
+[data-theme="light"] .language-typescript .token.type,
+[data-theme="light"] .language-javascript .token.type {
+  color: #c2410c;
+}
+
+[data-theme="light"] .token.selector,
+[data-theme="light"] .token.attr-name,
+[data-theme="light"] .token.string,
+[data-theme="light"] .token.char,
+[data-theme="light"] .token.builtin,
+[data-theme="light"] .token.inserted,
+[data-theme="light"] .language-json .token.string,
+[data-theme="light"] .language-yaml .token.string,
+[data-theme="light"] .language-docker .token.string {
+  color: #15803d;
+}
+
+[data-theme="light"] .token.operator,
+[data-theme="light"] .token.entity,
+[data-theme="light"] .token.url,
+[data-theme="light"] .language-css .token.string,
+[data-theme="light"] .style .token.string,
+[data-theme="light"] .language-json .token.property,
+[data-theme="light"] .language-yaml .token.key,
+[data-theme="light"] .language-python .token.builtin {
+  color: #0369a1;
+}
+
+[data-theme="light"] .token.atrule,
+[data-theme="light"] .token.attr-value,
+[data-theme="light"] .token.keyword,
+[data-theme="light"] .language-sql .token.keyword,
+[data-theme="light"] .language-docker .token.keyword,
+[data-theme="light"] .language-bash .token.keyword,
+[data-theme="light"] .language-typescript .token.keyword,
+[data-theme="light"] .language-javascript .token.keyword {
+  color: #7e22ce;
+}
+
+[data-theme="light"] .token.function,
+[data-theme="light"] .token.class-name,
+[data-theme="light"] .token.script,
+[data-theme="light"] .language-sql .token.function,
+[data-theme="light"] .language-bash .token.function,
+[data-theme="light"] .language-python .token.decorator {
+  color: #b45309;
+}
+
+[data-theme="light"] .token.regex,
+[data-theme="light"] .token.important,
+[data-theme="light"] .token.variable {
+  color: #be123c;
 }
 
 /* Line highlight */
@@ -104,72 +177,72 @@
 
 /* Script tags in HTML */
 .token.script {
-  color: #FFCB6B;
+  color: #ffcb6b;
 }
 
 /* JSON */
 .language-json .token.property {
-  color: #89DDFF;
+  color: #89ddff;
 }
 
 .language-json .token.string {
-  color: #A5D6A7;
+  color: #a5d6a7;
 }
 
 /* YAML */
 .language-yaml .token.key {
-  color: #89DDFF;
+  color: #89ddff;
 }
 
 .language-yaml .token.string {
-  color: #A5D6A7;
+  color: #a5d6a7;
 }
 
 /* SQL */
 .language-sql .token.keyword {
-  color: #C792EA;
+  color: #c792ea;
 }
 
 .language-sql .token.function {
-  color: #FFCB6B;
+  color: #ffcb6b;
 }
 
 /* Dockerfile */
 .language-docker .token.keyword {
-  color: #C792EA;
+  color: #c792ea;
 }
 
 .language-docker .token.string {
-  color: #A5D6A7;
+  color: #a5d6a7;
 }
 
 /* Bash */
 .language-bash .token.function {
-  color: #FFCB6B;
+  color: #ffcb6b;
 }
 
 .language-bash .token.keyword {
-  color: #C792EA;
+  color: #c792ea;
 }
 
 /* Python */
 .language-python .token.decorator {
-  color: #FFCB6B;
+  color: #ffcb6b;
 }
 
 .language-python .token.builtin {
-  color: #89DDFF;
+  color: #89ddff;
 }
 
 /* TypeScript/JavaScript */
 .language-typescript .token.keyword,
 .language-javascript .token.keyword {
-  color: #C792EA;
+  color: #c792ea;
 }
 
 .language-typescript .token.type,
 .language-javascript .token.type {
-  color: #F78C6C;
+  color: #f78c6c;
 }
 
 /* Mermaid */

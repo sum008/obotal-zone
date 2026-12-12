@@ -5,47 +5,48 @@
 :root {
   /* ---- Color Palette ---- */
   /* Base - Deep charcoal (not pure black) for reduced eye strain */
-  --color-bg: #0A0E14;
+  --color-bg: #0a0e14;
+  --color-bg-rgb: 10, 14, 20;
   --color-bg-elevated: #111820;
-  --color-bg-hover: #1A2330;
-  --color-bg-code: #080C12;
+  --color-bg-hover: #1a2330;
+  --color-bg-code: #080c12;
 
   /* Text */
-  --color-text: #E8EDF2;
-  --color-text-muted: #7A8A9A;
-  --color-text-dim: #5A6A7A;
+  --color-text: #e8edf2;
+  --color-text-muted: #7a8a9a;
+  --color-text-dim: #5a6a7a;
 
   /* Accent - Teal cyan: distinctive, evokes data flow/pipeline */
-  --color-accent: #00D4AA;
+  --color-accent: #00d4aa;
   --color-accent-dim: rgba(0, 212, 170, 0.12);
-  --color-accent-hover: #00EBBF;
+  --color-accent-hover: #00ebbf;
   --color-accent-focus: rgba(0, 212, 170, 0.25);
 
   /* Semantic */
-  --color-warning: #F5A623;
+  --color-warning: #f5a623;
   --color-warning-dim: rgba(245, 166, 35, 0.12);
-  --color-error: #FF4757;
+  --color-error: #ff4757;
   --color-error-dim: rgba(255, 71, 87, 0.12);
-  --color-success: #2ED573;
+  --color-success: #2ed573;
   --color-success-dim: rgba(46, 213, 115, 0.12);
 
   /* Borders */
-  --color-border: #1E2A3A;
-  --color-border-hover: #2A3A4A;
+  --color-border: #1e2a3a;
+  --color-border-hover: #2a3a4a;
 
   /* Subject Colors (for wikilinks, cards, accents) */
-  --subject-spark: #FF6B35;
-  --subject-modeling: #4ECDC4;
-  --subject-platforms: #6C5CE7;
-  --subject-genai: #FFD93D;
-  --subject-sql: #00B894;
-  --subject-streaming: #E17055;
-  --subject-python: #74B9FF;
-  --subject-etl: #FD79A8;
-  --subject-devops: #00CEC9;
-  --subject-game: #A29BFE;
-  --subject-other: #B2BEC3;
-  --subject-plan: #D63031;
+  --subject-spark: #ff6b35;
+  --subject-modeling: #4ecdc4;
+  --subject-platforms: #6c5ce7;
+  --subject-genai: #ffd93d;
+  --subject-sql: #00b894;
+  --subject-streaming: #e17055;
+  --subject-python: #74b9ff;
+  --subject-etl: #fd79a8;
+  --subject-devops: #00cec9;
+  --subject-game: #a29bfe;
+  --subject-other: #b2bec3;
+  --subject-plan: #d63031;
 
   /* ---- Typography ---- */
   --font-display: "Space Grotesk", system-ui, sans-serif;
@@ -132,61 +133,73 @@
 /* Light theme (respects prefers-color-scheme, but dark is default) */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --color-bg: #F8FAFC;
-    --color-bg-elevated: #FFFFFF;
-    --color-bg-hover: #F1F5F9;
-    --color-bg-code: #F8FAFC;
+    --color-bg: #f8fafc;
+    --color-bg-rgb: 248, 250, 252;
+    --color-bg-elevated: #ffffff;
+    --color-bg-hover: #f1f5f9;
+    --color-bg-code: #f8fafc;
 
-    --color-text: #0F172A;
-    --color-text-muted: #64748B;
-    --color-text-dim: #94A3B8;
+    --color-text: #0f172a;
+    --color-text-muted: #64748b;
+    --color-text-dim: #94a3b8;
 
-    --color-accent: #00A68A;
+    --color-accent: #00a68a;
     --color-accent-dim: rgba(0, 166, 138, 0.1);
-    --color-accent-hover: #008F77;
+    --color-accent-hover: #008f77;
 
-    --color-border: #E2E8F0;
-    --color-border-hover: #CBD5E1;
+    --color-border: #e2e8f0;
+    --color-border-hover: #cbd5e1;
 
-    --color-warning: #B45309;
+    --color-warning: #b45309;
     --color-warning-dim: rgba(180, 83, 9, 0.1);
-    --color-error: #DC2626;
+    --color-error: #dc2626;
     --color-error-dim: rgba(220, 38, 38, 0.1);
-    --color-success: #16A34A;
+    --color-success: #16a34a;
     --color-success-dim: rgba(22, 163, 74, 0.1);
   }
 }
 
 /* Forced dark theme */
 [data-theme="dark"] {
-  --color-bg: #0A0E14;
+  --color-bg: #0a0e14;
+  --color-bg-rgb: 10, 14, 20;
   --color-bg-elevated: #111820;
-  --color-bg-hover: #1A2330;
-  --color-bg-code: #080C12;
-  --color-text: #E8EDF2;
-  --color-text-muted: #7A8A9A;
-  --color-text-dim: #5A6A7A;
-  --color-accent: #00D4AA;
+  --color-bg-hover: #1a2330;
+  --color-bg-code: #080c12;
+  --color-text: #e8edf2;
+  --color-text-muted: #7a8a9a;
+  --color-text-dim: #5a6a7a;
+  --color-accent: #00d4aa;
   --color-accent-dim: rgba(0, 212, 170, 0.12);
-  --color-accent-hover: #00EBBF;
-  --color-border: #1E2A3A;
-  --color-border-hover: #2A3A4A;
+  --color-accent-hover: #00ebbf;
+  --color-border: #1e2a3a;
+  --color-border-hover: #2a3a4a;
 }
 
 /* Forced light theme */
 [data-theme="light"] {
-  --color-bg: #F8FAFC;
-  --color-bg-elevated: #FFFFFF;
-  --color-bg-hover: #F1F5F9;
-  --color-bg-code: #F8FAFC;
-  --color-text: #0F172A;
-  --color-text-muted: #64748B;
-  --color-text-dim: #94A3B8;
-  --color-accent: #00A68A;
-  --color-accent-dim: rgba(0, 166, 138, 0.1);
-  --color-accent-hover: #008F77;
-  --color-border: #E2E8F0;
-  --color-border-hover: #CBD5E1;
+  --color-bg: #f8fafc;
+  --color-bg-rgb: 248, 250, 252;
+  --color-bg-elevated: #ffffff;
+  --color-bg-hover: #f1f5f9;
+  --color-bg-code: #f1f5f9;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-dim: #64748b;
+  --color-accent: #008970;
+  --color-accent-dim: rgba(0, 137, 112, 0.1);
+  --color-accent-hover: #00705b;
+  --color-border: #e2e8f0;
+  --color-border-hover: #cbd5e1;
+  --color-warning: #b45309;
+  --color-warning-dim: rgba(180, 83, 9, 0.1);
+  --color-error: #dc2626;
+  --color-error-dim: rgba(220, 38, 38, 0.1);
+  --color-success: #16a34a;
+  --color-success-dim: rgba(22, 163, 74, 0.1);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
 /* Reduced motion */

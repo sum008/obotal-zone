@@ -19,7 +19,7 @@ permalink: subjects/index.html
         <span class="subject-card-subject">{{ subject.label }}</span>
         <span class="subject-card-icon" aria-hidden="true">{% include "src/_includes/subject-icons.njk" %}</span>
         <h2 class="subject-card-title">{{ subject.label }}</h2>
-        <p class="subject-card-count">{{ subject.count }} notes</p>
+        <p class="subject-card-count">{{ subject.count }} {{ 'note' if subject.count == 1 else 'notes' }}</p>
       </a>
     {% endfor %}
   </div>

@@ -80,15 +80,21 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: calc(var(--header-height) + var(--space-8));
+  padding: calc(var(--header-height) + var(--space-6)) var(--space-4)
+    var(--space-4);
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--transition-normal), visibility var(--transition-normal);
+  transition:
+    opacity var(--transition-normal),
+    visibility 0s linear var(--transition-normal);
 }
 
 .search-modal.open {
   opacity: 1;
   visibility: visible;
+  transition:
+    opacity var(--transition-normal),
+    visibility 0s;
 }
 
 .search-modal-overlay {
@@ -125,11 +131,12 @@
 
 .search-modal-input {
   flex: 1;
+  min-width: 0;
   padding: var(--space-3) var(--space-4);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-size: var(--text-lg);
+  font-size: 1rem;
   color: var(--color-text);
 }
 
@@ -171,7 +178,8 @@
   margin-bottom: var(--space-2);
 }
 
-.search-modal-result:hover {
+.search-modal-result:hover,
+.search-modal-result.focused {
   background: var(--color-bg-hover);
   text-decoration: none;
 }
@@ -271,7 +279,11 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--color-accent), var(--subject-color, var(--color-accent)));
+  background: linear-gradient(
+    90deg,
+    var(--color-accent),
+    var(--subject-color, var(--color-accent))
+  );
   z-index: var(--z-fixed);
   transform-origin: left;
   transform: scaleX(0);
@@ -321,7 +333,9 @@
   padding: var(--space-4);
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--transition-normal), visibility var(--transition-normal);
+  transition:
+    opacity var(--transition-normal),
+    visibility var(--transition-normal);
 }
 
 .shortcuts-help.open {
@@ -349,9 +363,33 @@
   box-shadow: var(--shadow-lg);
 }
 
+.shortcuts-help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
 .shortcuts-help-title {
   font-size: var(--text-2xl);
-  margin-bottom: var(--space-6);
+  margin-bottom: 0;
+}
+
+.shortcuts-help-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
+}
+
+.shortcuts-help-close:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-accent);
 }
 
 .shortcuts-help-grid {
@@ -404,8 +442,12 @@
 }
 
 @keyframes skeleton-loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* ---- Empty State ---- */
@@ -521,7 +563,7 @@
 /* ---- Back to Top ---- */
 .back-to-top {
   position: fixed;
-  bottom: calc(var(--footer-height) + var(--space-4));
+  bottom: var(--space-6);
   right: var(--space-4);
   width: 44px;
   height: 44px;
@@ -552,28 +594,32 @@
   color: var(--color-accent);
 }
 
-/* ---- Random Note Button ---- */
-.random-note-btn {
-  position: fixed;
-  bottom: calc(var(--footer-height) + var(--space-4));
-  left: var(--space-4);
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
-  border: none;
-  color: var(--color-bg);
+/* ---- Random Note Header Button ---- */
+.header-icon-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.8;
-  transition: all var(--transition-normal);
-  z-index: var(--z-fixed);
-  box-shadow: var(--shadow-md);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
 }
 
-.random-note-btn:hover {
-  opacity: 1;
-  transform: scale(1.05) rotate(15deg);
-  background: var(--color-accent-hover);
+.header-icon-btn:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (max-width: 1023px) {
+  .back-to-top {
+    bottom: calc(
+      var(--footer-height) + env(safe-area-inset-bottom, 0px) + var(--space-3)
+    );
+    width: 40px;
+    height: 40px;
+  }
 }

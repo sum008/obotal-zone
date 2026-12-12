@@ -10,7 +10,7 @@
       <span class="tag-chip" style="background: var(--color-accent-dim); color: var(--color-accent); border-color: var(--color-accent);">
         {{ tag.label }}
       </span>
-      <span class="tag-count">{{ tag.count }} notes</span>
+      <span class="tag-count">{{ tag.count }} {{ 'note' if tag.count == 1 else 'notes' }}</span>
     </h1>
     <p>Notes tagged with <strong>{{ tag.label }}</strong></p>
   </header>

@@ -4,7 +4,7 @@ module.exports = {
     autoprefixer: {},
     cssnano: {
       preset: "default",
-      discardComments: { removeAll: true }
-    }
-  }
+      discardComments: { removeAll: true },
+    },
+  },
 };
